@@ -138,6 +138,15 @@ over whatever link is up. No restart is needed: wait half a minute before
 diagnosing. The old socket lingers on enzo in `FIN-WAIT-1` for a while, which
 is harmless.
 
+**Locking is enzo's job while connected.** `idle-lock` doesn't lock this box
+while barrierc has a live connection to a server. Enzo's `lock-screen` locks
+and unlocks it remotely, so one password on enzo frees every screen (see
+enzo-arch.md, item 7). Away from enzo it idle-locks as usual, and it locks on
+suspend regardless. Before 2026-12-01 the laptops locked on their own timers
+while being used through enzo: input forwarded by barrier only counts as
+activity on the screen that has the cursor. Remote locking needs enzo's ssh
+key in `authorized_keys` here.
+
 ## Next: 26.04
 
 Checked 2026-11-23 against Launchpad, GitHub and Arch:
@@ -158,6 +167,8 @@ Checked 2026-11-23 against Launchpad, GitHub and Arch:
   barrier config to match (see above).
 - **NVIDIA**: install the `-open` driver fresh on 26.04.
 - **ssh key**: create one and add it to GitHub so the clone can pull.
+- **enzo's key** goes in `authorized_keys`, or enzo can't lock and unlock
+  this box with itself (see [Barrier](#barrier)).
 - **MACs** don't change on reinstall, so the router reservations survive. The
   `known_hosts` entries on enzo won't, because the host key is regenerated:
   remove both `.165` and `.4` lines.
@@ -167,6 +178,12 @@ Checked 2026-11-23 against Launchpad, GitHub and Arch:
 - **Branch**: this is the point to let `diegbro-ubuntu` diverge from `diego`.
 
 ## Change log
+
+**2026-12-01**: Both laptops now lock and unlock with enzo while connected
+to barrier (see [Barrier](#barrier)). Their own idle lock had been firing
+because barrier input on enzo doesn't count as activity here. diego
+hadn't been locking at all: its session still predated the `xprintidle`
+install, so `idle-lock` wasn't running.
 
 **2026-11-23**: Inducted. Merged into `diego` the same day.
 - Set up the new box: moved the clone off its stale pre-rebase `diego`, linked

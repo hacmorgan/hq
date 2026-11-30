@@ -504,6 +504,25 @@ comes back the first night the cursor is left on a laptop that stays awake.
 `screenSaverSync` would normally pull the cursor home, but browsers block the
 X screensaver, so it can't be relied on.
 
+**One password for every screen.** Since 2026-12-01, enzo's `lock-screen`
+also locks every connected barrier client and unlocks them when enzo is
+unlocked (`dots/i3/barrier-clients`). The clients' own `idle-lock` stands down
+while they're connected. Before this, the laptops locked on their own
+10-minute idle timers while being used only through enzo, because input
+forwarded by barrier counts only on the screen that has the cursor, and each
+needed its own password. Design points:
+- Clients come from the server's live `:24800` connections, not a host list,
+  so a laptop that's away or has changed IP is left alone.
+- Clients are locked only once enzo's i3lock has run for a second, because a
+  failed local lock must not leave the laptops locked.
+- Locking goes over ssh to logind (`lock-session` on the client's display
+  session), so the client's xss-lock runs its own `lock-screen`. Unlocking
+  just kills i3lock. Both need enzo's ssh key in each laptop's
+  `authorized_keys`.
+- Accepted trade-offs: unlocking enzo unlocks laptops that may be in another
+  room. If enzo's X dies while locked, the laptops unlock too. A client that
+  drops off barrier while locked stays locked and needs its own password.
+
 **Barrier crashes when a monitor wakes mid-switch.** On 2026-11-24 at 14:22,
 barriers 2.4 segfaulted in `libXi` (`XPeekEvent` → `_XCopyEventCookie`). The
 cursor was crossing to diego while the Acer EI491CR (DisplayPort) dropped and
@@ -606,6 +625,14 @@ than a prompt. Worth pairing with a `flatpak update`, because the same driver
 bump that orphans the old extension is what requires the new one.
 
 ## Change log
+
+**2026-12-01**: enzo's lock now locks and unlocks the barrier laptops with
+it, and their own idle lock stands down while connected (item 7 note). Also
+set i3 `focus_on_window_activation urgent`: the default `smart` let Claude in
+Chrome activate its tab and pull focus off whatever was being typed in on a
+visible workspace. Trade-off: anything that asks i3 to show its window (such
+as opening a link from a terminal) now only gets flagged as urgent, and focus
+doesn't move.
 
 **2026-11-24**: barriers segfaulted when a DisplayPort monitor woke during a
 screen crossing. `.xinitrc` now respawns it (item 7 note).
