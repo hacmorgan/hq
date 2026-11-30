@@ -297,3 +297,9 @@ exec --no-startup-id $HOME/venvs/py3.11/bin/configure-xinput > /tmp/configure-xi
 
 # Add SSH key (agent is managed by systemd user service)
 exec --no-startup-id ssh-add ~/.ssh/id_rsa
+
+# Don't let apps steal focus by asking to be activated (_NET_ACTIVE_WINDOW).
+# The default, "smart", hands focus over whenever the window is on a visible
+# workspace - so Claude in Chrome driving a tab yanks focus off whatever I'm
+# typing in. "urgent" just flags the window/workspace instead.
+focus_on_window_activation urgent

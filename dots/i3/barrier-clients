@@ -1,0 +1,24 @@
+#!/bin/sh
+# barrier-clients lock|unlock - lock or unlock every machine currently
+# connected to this barrier server, so one unlock here frees them all.
+#
+# Clients are found from the server's live connections, not a host list, so a
+# laptop that has gone to the office (or changed IP) is simply not touched.
+# Needs key-based ssh from here to each client. Locking goes through logind,
+# so the client's own xss-lock runs its lock-screen; unlocking just kills
+# i3lock. Every client is handled in parallel and failures are ignored: this
+# must never hold up or block the local lock.
+
+case $1 in
+    lock)   remote='s=$(loginctl show-user "$USER" -p Display --value) && loginctl lock-session "$s"' ;;
+    unlock) remote='pkill -x i3lock' ;;
+    *)      echo "usage: $0 lock|unlock" >&2; exit 2 ;;
+esac
+
+ss -Htn state established '( sport = :24800 )' 2>/dev/null |
+    awk '{ sub(/:[0-9]+$/, "", $4); gsub(/^\[(::ffff:)?|\]$/, "", $4); print $4 }' |
+    sort -u |
+    while read -r ip; do
+        ssh -n -o BatchMode=yes -o ConnectTimeout=3 "$ip" "$remote" >/dev/null 2>&1 &
+    done
+wait
