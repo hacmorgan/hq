@@ -7,11 +7,27 @@
 LOCK_BG=1d2021
 
 if command -v i3lock >/dev/null 2>&1; then
-    # If this machine is a barrier server and the cursor is on a client screen,
-    # barriers holds the keyboard/pointer grab and i3lock fails to lock (idle-lock
-    # then retries every few seconds, forever). Pull the cursor home first.
+    # On a barrier server: if the cursor is on a client screen, barriers holds
+    # the keyboard/pointer grab and i3lock fails to lock (idle-lock then retries
+    # every few seconds, forever). Pull the cursor home first.
     if pgrep -x barriers >/dev/null 2>&1; then
-        "$(dirname "$(readlink -f "$0")")/barrier-home" && sleep 0.3
+        here="$(dirname "$(readlink -f "$0")")"
+        "$here/barrier-home" && sleep 0.3
+
+        # Lock the barrier clients along with this machine, and unlock them
+        # when this one is unlocked, so one password frees every screen. The
+        # clients are only locked once i3lock has survived a second (i.e. it
+        # got its grabs), so a failed lock here never strands them locked.
+        i3lock --nofork -c "$LOCK_BG" -e -f &
+        pid=$!
+        sleep 1
+        if kill -0 "$pid" 2>/dev/null; then
+            "$here/barrier-clients" lock &
+            wait "$pid"; rc=$?
+            "$here/barrier-clients" unlock
+            exit "$rc"
+        fi
+        wait "$pid"; exit $?
     fi
 
     # --nofork: xss-lock needs the locker to stay in the foreground so it can
