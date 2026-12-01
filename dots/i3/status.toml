@@ -30,7 +30,10 @@ critical_swap = 95
 
 [[block]]
 block = "net"
-device = "enx00e04c680b84"
+# Both laptops (diego, diegbro) have their Wi-Fi on wlp0s20f3. diego's
+# Ethernet was a USB dongle (enx00e04c680b84) that's no longer used.
+device = "wlp0s20f3"
+format = " $icon {$ssid $signal_strength |}^icon_net_down $speed_down.eng(prefix:K) ^icon_net_up $speed_up.eng(prefix:K) "
 interval = 5
 
 [[block]]
