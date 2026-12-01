@@ -24,9 +24,11 @@ format = " $icon $mem_avail.eng(prefix:M) / $mem_total.eng(prefix:M) free ($mem_
 format_alt = " $icon_swap $swap_used_percents.eng(w:2) "
 interval = 5
 warning_mem = 80
-warning_swap = 80
 critical_mem = 95
-critical_swap = 95
+# Swap fills over days and never drains on its own, so it is no sign of memory
+# pressure. Thresholds above 100% stop swap from colouring the block.
+warning_swap = 101
+critical_swap = 101
 
 [[block]]
 block = "net"
