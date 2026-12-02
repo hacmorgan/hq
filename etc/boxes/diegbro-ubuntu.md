@@ -183,14 +183,18 @@ Checked 2026-11-23 against Launchpad, GitHub and Arch:
 - **Session packages**: reinstall the hand-installed set (see
   [Session dependencies](#session-dependencies-nothing-installs)).
 - **Branch**: this is the point to let `diegbro-ubuntu` diverge from `diego`.
+- **kitty**: relink `dots/kitty/local.conf` → `hosts/<hostname>.conf`.
 
 ## Change log
 
 **2026-12-02**: diegbro still locked itself, through xss-lock and the X
 screensaver rather than `idle-lock`. That path now stands down too (see
-[Barrier](#barrier)). Font sizes now differ per host: diego 17, diegbro 16, via
-kitty's `geninclude host.py` → `hosts/<hostname>.conf`, so the shared branch
-doesn't have to split for it.
+[Barrier](#barrier)). Kitty font sizes now differ per host: diego 17, diegbro 16.
+`kitty.conf` includes `local.conf`, an untracked symlink on each laptop to
+`dots/kitty/hosts/<hostname>.conf`, so the shared branch doesn't have to split.
+**Recreate the symlink after a reinstall.** kitty 0.32 (24.04) has no
+`geninclude`, and nothing exports the hostname into the X session, so it
+can't be picked automatically. 26.04's kitty may allow that.
 
 **2026-12-01**: Both laptops now lock and unlock with enzo while connected
 to barrier (see [Barrier](#barrier)). Their own idle lock had been firing
