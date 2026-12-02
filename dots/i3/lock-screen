@@ -5,13 +5,25 @@
 # machine locks when it doesn't. Warn visibly instead and exit non-zero.
 
 LOCK_BG=1d2021
+here="$(dirname "$(readlink -f "$0")")"
+
+# --xss: called by xss-lock, which fires on the X screensaver (10 min without
+# input on this machine), on `loginctl lock-session`, and before suspend. On a
+# barrier client connected to its server, the screensaver says nothing useful:
+# the machine is being used through the server's keyboard, which only counts
+# as input here while the cursor is on this screen. The server locks and
+# unlocks us itself, so ignore the screensaver then. Suspend
+# (XSS_SLEEP_LOCK_FD set) always locks.
+if [ "$1" = --xss ] && [ -z "$XSS_SLEEP_LOCK_FD" ] \
+   && "$here/barrier-client-connected"; then
+    exit 0
+fi
 
 if command -v i3lock >/dev/null 2>&1; then
     # On a barrier server: if the cursor is on a client screen, barriers holds
     # the keyboard/pointer grab and i3lock fails to lock (idle-lock then retries
     # every few seconds, forever). Pull the cursor home first.
     if pgrep -x barriers >/dev/null 2>&1; then
-        here="$(dirname "$(readlink -f "$0")")"
         "$here/barrier-home" && sleep 0.3
 
         # Lock the barrier clients along with this machine, and unlock them

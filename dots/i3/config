@@ -27,9 +27,10 @@ font pango:Fantasque Sans Mono, FontAwesome 9
 # Hosts missing them still start i3 fine; the helpers below notify-send instead.
 set $lockcmd $HOME/.config/i3/lock-screen
 
-# Blank and power down the display when idle. Note this does NOT drive the lock:
-# browsers call XScreenSaverSuspend and can stop the screensaver from ever
-# activating, so idle locking is handled by idle-lock below instead.
+# Blank and power down the display when idle. This is not a reliable idle lock
+# (browsers call XScreenSaverSuspend and can stop the screensaver activating),
+# so idle-lock below does that. It does still trigger xss-lock, which locks
+# unless lock-screen --xss decides not to (barrier clients; see lock-screen).
 exec --no-startup-id xset s 600 600 dpms 630 630 630
 
 # Idle auto-lock after 10 minutes, polling the XSync IDLETIME counter so that a
@@ -38,7 +39,7 @@ exec --no-startup-id env IDLE_MS=600000 $HOME/.config/i3/idle-lock
 
 # xss-lock grabs a logind suspend inhibit lock and will use i3lock to lock the
 # screen before suspend. Use loginctl lock-session to lock your screen.
-exec --no-startup-id sh -c 'command -v xss-lock >/dev/null 2>&1 && exec xss-lock --transfer-sleep-lock -- "$HOME/.config/i3/lock-screen"'
+exec --no-startup-id sh -c 'command -v xss-lock >/dev/null 2>&1 && exec xss-lock --transfer-sleep-lock -- "$HOME/.config/i3/lock-screen" --xss'
 
 # Lock on demand.
 bindsym $mod+Ctrl+l exec --no-startup-id $lockcmd

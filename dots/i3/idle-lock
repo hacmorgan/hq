@@ -52,8 +52,7 @@ while :; do
         # Otherwise we'd lock on our own timer while being used only through
         # the server's screen, and need unlocking separately. Away from the
         # server (no connection) we lock on idle as usual.
-        if pgrep -x barrierc >/dev/null 2>&1 \
-           && ss -Htn state established '( dport = :24800 )' 2>/dev/null | grep -q .; then
+        if "$(dirname "$0")/barrier-client-connected"; then
             sleep "$CALL_POLL"
             continue
         fi
