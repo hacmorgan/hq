@@ -138,14 +138,21 @@ over whatever link is up. No restart is needed: wait half a minute before
 diagnosing. The old socket lingers on enzo in `FIN-WAIT-1` for a while, which
 is harmless.
 
-**Locking is enzo's job while connected.** `idle-lock` doesn't lock this box
-while barrierc has a live connection to a server. Enzo's `lock-screen` locks
+**Locking is enzo's job while connected.** Neither of this box's own idle
+paths locks while barrierc has a live connection to a server: `idle-lock`
+stands down, and `lock-screen --xss` ignores the X screensaver. The second
+matters because i3 sets `xset s 600`, and xss-lock locks whenever the
+screensaver activates. The first version (2026-12-01) only covered
+`idle-lock`, so diegbro kept locking itself. (diego escaped only because its
+long-running X session had the screensaver timeout at 0.) Enzo's `lock-screen` locks
 and unlocks it remotely, so one password on enzo frees every screen (see
 enzo-arch.md, item 7). Away from enzo it idle-locks as usual, and it locks on
 suspend regardless. Before 2026-12-01 the laptops locked on their own timers
 while being used through enzo: input forwarded by barrier only counts as
 activity on the screen that has the cursor. Remote locking needs enzo's ssh
-key in `authorized_keys` here.
+key in `authorized_keys` here. Enzo runs this box's `lock-screen` through i3's
+IPC socket rather than `loginctl lock-session`, which would arrive through
+xss-lock and be ignored.
 
 ## Next: 26.04
 
@@ -178,6 +185,12 @@ Checked 2026-11-23 against Launchpad, GitHub and Arch:
 - **Branch**: this is the point to let `diegbro-ubuntu` diverge from `diego`.
 
 ## Change log
+
+**2026-12-02**: diegbro still locked itself, through xss-lock and the X
+screensaver rather than `idle-lock`. That path now stands down too (see
+[Barrier](#barrier)). Font sizes now differ per host: diego 17, diegbro 16, via
+kitty's `geninclude host.py` → `hosts/<hostname>.conf`, so the shared branch
+doesn't have to split for it.
 
 **2026-12-01**: Both laptops now lock and unlock with enzo while connected
 to barrier (see [Barrier](#barrier)). Their own idle lock had been firing

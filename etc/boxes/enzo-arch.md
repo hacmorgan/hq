@@ -515,9 +515,12 @@ needed its own password. Design points:
   so a laptop that's away or has changed IP is left alone.
 - Clients are locked only once enzo's i3lock has run for a second, because a
   failed local lock must not leave the laptops locked.
-- Locking goes over ssh to logind (`lock-session` on the client's display
-  session), so the client's xss-lock runs its own `lock-screen`. Unlocking
-  just kills i3lock. Both need enzo's ssh key in each laptop's
+- Locking runs the client's own `lock-screen` over ssh through the client's
+  i3 IPC socket, which provides the session's display environment. It used
+  `loginctl lock-session` at first, but that goes through the client's
+  xss-lock, and a connected client now has to ignore xss-lock's screensaver
+  trigger. (i3's `xset s 600` makes xss-lock lock after 10 min of no local
+  input, which is what kept locking diegbro.) Unlocking just kills i3lock. Both need enzo's ssh key in each laptop's
   `authorized_keys`.
 - Accepted trade-offs: unlocking enzo unlocks laptops that may be in another
   room. If enzo's X dies while locked, the laptops unlock too. A client that
@@ -625,6 +628,12 @@ than a prompt. Worth pairing with a `flatpak update`, because the same driver
 bump that orphans the old extension is what requires the new one.
 
 ## Change log
+
+**2026-12-02**: Barrier clients kept locking themselves through xss-lock's X
+screensaver trigger, which the 2026-12-01 change missed. Connected clients
+now ignore it, and the server's remote lock bypasses xss-lock (item 7 note).
+Also corrected the i3 config comment that said the screensaver doesn't drive
+the lock: through xss-lock, it does.
 
 **2026-12-01**: enzo's lock now locks and unlocks the barrier laptops with
 it, and their own idle lock stands down while connected (item 7 note). Also
