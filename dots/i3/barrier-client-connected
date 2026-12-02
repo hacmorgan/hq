@@ -1,0 +1,6 @@
+#!/bin/sh
+# Exit 0 if this machine is a barrier client with a live connection to its
+# server. While it is, the server's lock-screen locks and unlocks this machine
+# along with itself (see barrier-clients), so it must not lock on its own idle.
+pgrep -x barrierc >/dev/null 2>&1 &&
+    ss -Htn state established '( dport = :24800 )' 2>/dev/null | grep -q .

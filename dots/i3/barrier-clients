@@ -4,13 +4,14 @@
 #
 # Clients are found from the server's live connections, not a host list, so a
 # laptop that has gone to the office (or changed IP) is simply not touched.
-# Needs key-based ssh from here to each client. Locking goes through logind,
-# so the client's own xss-lock runs its lock-screen; unlocking just kills
-# i3lock. Every client is handled in parallel and failures are ignored: this
+# Needs key-based ssh from here to each client. Locking runs the client's
+# lock-screen through its i3 (for the session's DISPLAY and XAUTHORITY), not
+# through logind: the client's xss-lock path deliberately ignores everything
+# but suspend while it's connected. Unlocking just kills i3lock. Every client is handled in parallel and failures are ignored: this
 # must never hold up or block the local lock.
 
 case $1 in
-    lock)   remote='s=$(loginctl show-user "$USER" -p Display --value) && loginctl lock-session "$s"' ;;
+    lock)   remote='i3-msg -s "$(ls -t /run/user/$(id -u)/i3/ipc-socket.* | head -1)" exec --no-startup-id "\$HOME/.config/i3/lock-screen"' ;;
     unlock) remote='pkill -x i3lock' ;;
     *)      echo "usage: $0 lock|unlock" >&2; exit 2 ;;
 esac
