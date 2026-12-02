@@ -189,7 +189,8 @@ Checked 2026-11-23 against Launchpad, GitHub and Arch:
 
 **2026-12-02**: diegbro still locked itself, through xss-lock and the X
 screensaver rather than `idle-lock`. That path now stands down too (see
-[Barrier](#barrier)). Kitty font sizes now differ per host: diego 17, diegbro 16.
+[Barrier](#barrier)). Kitty font sizes are set per host (both 16 since 2026-12-02; keep them even,
+Fantasque Sans Mono renders better at even sizes).
 `kitty.conf` includes `local.conf`, an untracked symlink on each laptop to
 `dots/kitty/hosts/<hostname>.conf`, so the shared branch doesn't have to split.
 **Recreate the symlink after a reinstall.** kitty 0.32 (24.04) has no
