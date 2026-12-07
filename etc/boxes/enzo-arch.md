@@ -16,6 +16,7 @@ Manager entry). The dominant constraint on this box is the **GPU**: see
 | GPU | **NVIDIA GTX 980** (GM204, Maxwell, PCI `10de:13c0`) |
 | NVMe | 931.5 GB — `/boot` (600M, vfat), swap (15G), `/` (500G ext4), Windows partitions, spare 97G ext4 |
 | SATA | 3.6 TB NTFS, label `games`, mounted `/mnt/storage` |
+| Webcam | GenBasic Streaming Webcam (`0bda:567a`, UVC + USB mic). **Do not use USB port 5-1** (see 2026-12-07) |
 
 ## Graphics
 
@@ -628,6 +629,26 @@ than a prompt. Worth pairing with a `flatpak update`, because the same driver
 bump that orphans the old extension is what requires the new one.
 
 ## Change log
+
+**2026-12-07**: Webcam stopped working without any visible error. The
+kernel found it and `uvcvideo` bound it, but `/dev/video*` stayed
+`root:root 0600`, with no `video` group, no seat ACL and no `ID_V4L*`
+properties. udev had never finished processing it. In port **5-1** (bus 5, the
+Matisse USB controller `0a:00.3`, which the AudioBox also uses at 5-2) the
+camera's built-in USB microphone times out on control transfers (`cannot set
+freq ... to ep 0x82`, `failed to get current value ... (-110)`). udev's worker
+hung on that sound-card probe and `udevadm settle` timed out, so the video
+node's permission rules never ran. Moved to port 1-2, where it enumerated
+cleanly and got normal permissions. Nothing changed in config. Not yet known
+whether 5-1 fails only with this camera or with any device that has a USB audio
+interface. Diagnostic: `ls -l /dev/video*` should show `root video` with a
+trailing `+`, and `udevadm settle -t 2` must not time out.
+
+Same day, unrelated: onboard audio "not working" was a cable in the rear
+**blue** Line In socket instead of the green Line Out. The ALC887's jack sensing
+showed it immediately (`amixer -c 1 contents | grep -A2 Jack`), and PipeWire
+marks the Starship/Matisse output ports "not available" when the green socket
+is empty.
 
 **2026-12-02**: Barrier clients kept locking themselves through xss-lock's X
 screensaver trigger, which the 2026-12-01 change missed. Connected clients
