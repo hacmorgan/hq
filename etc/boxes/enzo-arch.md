@@ -16,6 +16,7 @@ Manager entry). The dominant constraint on this box is the **GPU**: see
 | GPU | **NVIDIA GTX 980** (GM204, Maxwell, PCI `10de:13c0`) |
 | NVMe | 931.5 GB — `/boot` (600M, vfat), swap (15G), `/` (500G ext4), Windows partitions, spare 97G ext4 |
 | SATA | 3.6 TB NTFS, label `games`, mounted `/mnt/storage` |
+| Webcam | GenBasic Streaming Webcam (`0bda:567a`, UVC + USB mic). **Do not use USB port 5-1** (see 2026-12-07) |
 
 ## Graphics
 
@@ -465,16 +466,81 @@ What costs real effort is returning the *peripheral* tooling to parity — these
 are the things that would silently stop working, and the reason item 6 stays
 aspirational.
 
-**`barrier` → `input-leap`.** Barrier 2.4.0 is X11-only. `.xinitrc` runs it as
-a server sharing keyboard and mouse with diego and george, so under sway it
-simply will not work. `input-leap` 3.0.3 is in `extra`; it is the maintained
-fork of barrier and has Wayland support.
+**`barrier` under sway — no drop-in replacement exists.** Barrier 2.4.0 is
+X11-only. `.xinitrc` runs it as the server for the work laptops (diego and
+diegbro, left of enzo), so under sway the keyboard/mouse sharing stops.
+Checked 2026-11-23; this replaces an earlier claim here that `input-leap` was
+the fix:
 
-Scope is smaller than it first looked: **george is dead** (sitting unpowered in
-the workshop as of 2026-10-26), so only **diego** has to move in step, and
-Hamish's plan is to migrate both ends at once rather than run a mixed setup.
-Still the largest piece of item 7, but a single coordinated change rather than
-an open-ended one.
+- **`input-leap` is dead.** Its GitHub repo was archived (last push
+  2025-12-01). It was never in Ubuntu's archive. Don't migrate to it.
+- **Deskflow is the maintained line** (v1.27.0, 2026-10). It's `extra/deskflow`
+  on Arch, `deskflow` 1.26 in Ubuntu 26.04, and **not packaged for 24.04**
+  (that would need flatpak or an upstream .deb). Its README says it's
+  network-compatible with Barrier and Input Leap as either server or client,
+  so machines **can migrate one at a time**. A mixed fleet is fine, and there
+  is no need to move every end at once. Deskflow enables TLS by default, but
+  this setup runs barrier with `--disable-crypto`, so turn TLS off in Deskflow
+  to talk to the barrier ends.
+- **But Deskflow's Wayland support doesn't cover sway.** It relies on the
+  InputCapture/RemoteDesktop portals via libei, which GNOME and KDE implement
+  and wlroots doesn't. A wlroots backend PR (deskflow#10283) was closed
+  unmerged in 2026-10; maintainers want it as an out-of-tree plugin someday.
+  So **enzo on sway can't be a Deskflow/barrier server.**
+- The sway-capable option is **`lan-mouse`**, which supports wlroots. It is
+  *not* wire-compatible with barrier or Deskflow, so adopting it means moving
+  enzo, diego and diegbro together. That's the all-at-once migration this
+  section used to assume, but it's needed for lan-mouse, not for input-leap.
+
+**Barrier vs the screen lock.** While the cursor is on a client screen,
+barriers holds an active grab on enzo's keyboard and pointer. i3lock can't
+grab them, so it fails to lock, and `idle-lock` retries every 5 s. Overnight
+on 2026-11-23/24, with the cursor left on diegbro, that was a visible
+lock-fail loop. `lock-screen` now presses a barrier hotkey
+(Ctrl+Alt+Super+Shift+F12 → `switchToScreen(enzo)`, in the server config)
+via `dots/i3/barrier-home` before running i3lock. The fix was tested with an
+`XGrabKeyboard` probe: AlreadyGrabbed with the cursor away, GrabSuccess after
+`barrier-home`. If the hotkey is removed from the barrier config, the bug
+comes back the first night the cursor is left on a laptop that stays awake.
+`screenSaverSync` would normally pull the cursor home, but browsers block the
+X screensaver, so it can't be relied on.
+
+**One password for every screen.** Since 2026-12-01, enzo's `lock-screen`
+also locks every connected barrier client and unlocks them when enzo is
+unlocked (`dots/i3/barrier-clients`). The clients' own `idle-lock` stands down
+while they're connected. Before this, the laptops locked on their own
+10-minute idle timers while being used only through enzo, because input
+forwarded by barrier counts only on the screen that has the cursor, and each
+needed its own password. Design points:
+- Clients come from the server's live `:24800` connections, not a host list,
+  so a laptop that's away or has changed IP is left alone.
+- Clients are locked only once enzo's i3lock has run for a second, because a
+  failed local lock must not leave the laptops locked.
+- Locking runs the client's own `lock-screen` over ssh through the client's
+  i3 IPC socket, which provides the session's display environment. It used
+  `loginctl lock-session` at first, but that goes through the client's
+  xss-lock, and a connected client now has to ignore xss-lock's screensaver
+  trigger. (i3's `xset s 600` makes xss-lock lock after 10 min of no local
+  input, which is what kept locking diegbro.) Unlocking just kills i3lock. Both need enzo's ssh key in each laptop's
+  `authorized_keys`.
+- Accepted trade-offs: unlocking enzo unlocks laptops that may be in another
+  room. If enzo's X dies while locked, the laptops unlock too. A client that
+  drops off barrier while locked stays locked and needs its own password.
+
+**Barrier crashes when a monitor wakes mid-switch.** On 2026-11-24 at 14:22,
+barriers 2.4 segfaulted in `libXi` (`XPeekEvent` → `_XCopyEventCookie`). The
+cursor was crossing to diego while the Acer EI491CR (DisplayPort) dropped and
+reconnected on waking from DPMS. The same wake at 12:22 with no crossing was
+harmless, so this is a race, not something that happens on every wake. The
+visible effect was misleading: both laptops "locked themselves" ten minutes
+later, because their idle timers stopped seeing forwarded input once the
+server was gone. `.xinitrc` now respawns barriers in a loop (tested with a
+SIGSEGV: back with both clients within 9 s). It's an upstream bug in
+unmaintained software, and the loop works around it rather than fixing it.
+
+So barrier is a real blocker for item 6, not just a package swap. While enzo
+stays on i3/X11, nothing needs to change. Barrier 2.4.0 is still packaged in
+Arch, 24.04 and 26.04 (`resolute`).
 
 **`peek` → most likely `kooha`.** Peek 1.5.1 produces GIFs from a screen
 region, which is a rare and genuinely useful capability, and it is X11-only.
@@ -563,6 +629,53 @@ than a prompt. Worth pairing with a `flatpak update`, because the same driver
 bump that orphans the old extension is what requires the new one.
 
 ## Change log
+
+**2026-12-07**: Webcam stopped working without any visible error. The
+kernel found it and `uvcvideo` bound it, but `/dev/video*` stayed
+`root:root 0600`, with no `video` group, no seat ACL and no `ID_V4L*`
+properties. udev had never finished processing it. In port **5-1** (bus 5, the
+Matisse USB controller `0a:00.3`, which the AudioBox also uses at 5-2) the
+camera's built-in USB microphone times out on control transfers (`cannot set
+freq ... to ep 0x82`, `failed to get current value ... (-110)`). udev's worker
+hung on that sound-card probe and `udevadm settle` timed out, so the video
+node's permission rules never ran. Moved to port 1-2, where it enumerated
+cleanly and got normal permissions. Nothing changed in config. Not yet known
+whether 5-1 fails only with this camera or with any device that has a USB audio
+interface. Diagnostic: `ls -l /dev/video*` should show `root video` with a
+trailing `+`, and `udevadm settle -t 2` must not time out.
+
+Same day, unrelated: onboard audio "not working" was a cable in the rear
+**blue** Line In socket instead of the green Line Out. The ALC887's jack sensing
+showed it immediately (`amixer -c 1 contents | grep -A2 Jack`), and PipeWire
+marks the Starship/Matisse output ports "not available" when the green socket
+is empty.
+
+**2026-12-02**: Barrier clients kept locking themselves through xss-lock's X
+screensaver trigger, which the 2026-12-01 change missed. Connected clients
+now ignore it, and the server's remote lock bypasses xss-lock (item 7 note).
+Also corrected the i3 config comment that said the screensaver doesn't drive
+the lock: through xss-lock, it does.
+
+**2026-12-01**: enzo's lock now locks and unlocks the barrier laptops with
+it, and their own idle lock stands down while connected (item 7 note). Also
+set i3 `focus_on_window_activation urgent`: the default `smart` let Claude in
+Chrome activate its tab and pull focus off whatever was being typed in on a
+visible workspace. Trade-off: anything that asks i3 to show its window (such
+as opening a link from a terminal) now only gets flagged as urgent, and focus
+doesn't move.
+
+**2026-11-24**: barriers segfaulted when a DisplayPort monitor woke during a
+screen crossing. `.xinitrc` now respawns it (item 7 note).
+
+**2026-11-24**: enzo sat in an i3lock fail-loop overnight because barrier
+held the input grab with the cursor parked on diegbro. Added a go-home hotkey
+to the barrier server and made `lock-screen` press it first (item 7 note).
+
+**2026-11-23**: Added diegbro (the new work laptop) to the barrier server
+config as the leftmost screen (`diegbro · diego · enzo`). Researched the
+barrier successor and found the old "move to input-leap" plan was wrong:
+input-leap is archived, and Deskflow (its maintained cousin) doesn't support
+sway. Rewrote the item 7 barrier note accordingly.
 
 **2026-10-29** — CloudCompare loaded OBJ meshes untextured while the same
 files, read over SSHFS, textured correctly on bisous. Not the data: Qt6 caps a
