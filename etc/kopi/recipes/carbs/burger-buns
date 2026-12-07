@@ -94,19 +94,50 @@ components:
       - best is a large clear plastic storage box inverted over the tray; you can watch the rise without lifting it
       - otherwise a deep roasting tray or big upturned bowl, the whole tray inside a puffed-up plastic bag, or an inverted tray propped on ramekins outside the 6cm spacing
       - proof at room temp 1-2 hours until doubled
-  - name: baking
-    ingredients:
-      - item: egg
-        qty: 1
-        unit: ea
-        note: for egg wash, whisked with a splash of milk
-      - item: milk
-        note: a splash, for egg wash
-      - item: melted butter
-        note: for brushing after baking
-    steps:
-      - preheat oven to 190°C
-      - whisk 1 egg with a splash of milk; brush tops of buns
-      - bake 16-18 mins until deeply golden
-      - immediately brush generously with melted butter
-      - cool completely on rack before slicing
+  - variants: here
+variants:
+  - name: soft (the default)
+    components:
+      - name: baking
+        ingredients:
+          - item: egg
+            qty: 1
+            unit: ea
+            note: for egg wash, whisked with a splash of milk
+          - item: milk
+            note: a splash, for egg wash
+          - item: melted butter
+            note: for brushing after baking
+        steps:
+          - preheat oven to 190°C
+          - whisk 1 egg with a splash of milk; brush tops of buns
+          - bake 16-18 mins until deeply golden
+          - immediately brush generously with melted butter
+          - cool completely on rack before slicing
+  - name: crustier
+    components:
+      - name: baking
+        ingredients:
+          - item: egg
+            qty: 1
+            unit: ea
+            note: for egg wash, whisked with a splash of water
+          - item: water
+            note: a splash, for egg wash — milk softens the crust and browns faster
+        steps:
+          - preheat oven to 200°C
+          - whisk 1 egg with a splash of water; brush tops of buns
+          - bake 18-22 mins until deeply golden
+          - for the last 3-4 mins, turn the oven off and prop the door ajar to dry the crust
+          - no butter brush — it soaks in and softens the crust
+          - cool completely on rack, uncovered — bagging them warm traps steam and softens the crust within the hour
+        notes: |
+          Untested as of 2026-12-06. Method changes only, same dough. The 20g sugar plus egg
+          wash browns fast, so watch the colour from 16 mins — if they're going too dark
+          before 20, drop to 190°C and keep the longer bake.
+
+          If it's not crusty enough, the next levers are in the dough: halve or drop the
+          tangzhong (add ~80g water instead), swap 60g of the milk for water, sugar down to
+          ~12g, drop the extra yolk. Those trade away some of the soft, rich crumb. Steam for
+          the first 6-8 mins (a tray of boiling water on the oven floor) gives a thinner,
+          crackly crust, but that moves it toward a crusty roll rather than a crustier bun.
