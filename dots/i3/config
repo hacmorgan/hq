@@ -286,6 +286,12 @@ bindsym $mod+Shift+g exec --no-startup-id gimp
 # dmenu-custom
 bindsym --release $mod+Shift+s exec --no-startup-id "$HOME/venvs/py3.11/bin/dmenu-custom"
 
+# Dictation (whisper.cpp): press to start recording, press again to type the
+# transcript into the focused window. Ctrl variant abandons a recording. On a
+# box without whisper, dictate itself says to run sysbs --install-whisper; the
+# fallback covers boxes where hq's scripts were never installed at all.
+bindsym $mod+Shift+v      exec --no-startup-id "test -x $HOME/venvs/py3.11/bin/dictate && exec $HOME/venvs/py3.11/bin/dictate || notify-send dictate 'Not installed: run sysbs --install-python-module --install-whisper'"
+bindsym $mod+Ctrl+Shift+v exec --no-startup-id "$HOME/venvs/py3.11/bin/dictate cancel"
 
 ######################
 # Autostart programs #
