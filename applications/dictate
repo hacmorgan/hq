@@ -1,0 +1,173 @@
+#!/usr/bin/env bash
+
+
+##  dictate - toggle speech-to-text: first press records, second press
+##  transcribes with whisper.cpp and types the text into the focused window
+##
+##  usage: dictate [toggle|start|stop|cancel]   (default: toggle)
+##
+##  The text is also left on the clipboard, in case focus moved while
+##  transcribing. Installed by `sysbs --install-whisper`; bound in i3.
+
+
+# Not sourcing bash-std: i3 runs this with a minimal PATH, and the
+# dependencies below are referenced by absolute path for the same reason.
+WHISPER_CLI="${WHISPER_CLI:-$HOME/.local/bin/whisper-cli}"
+DICTATE_MODEL="${DICTATE_MODEL:-${XDG_DATA_HOME:-$HOME/.local/share}/whisper/ggml-large-v3-turbo-q5_0.bin}"
+DICTATE_LANG="${DICTATE_LANG:-en}"
+
+STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}/dictate"
+RECORDING="$STATE_DIR/recording.wav"
+PID_FILE="$STATE_DIR/recorder.pid"
+BUSY_FILE="$STATE_DIR/busy"
+LOG="$STATE_DIR/log"
+
+SAMPLE_RATE=16000
+MIN_SECONDS=0.4
+
+# Whisper encodes a fixed 30 s window (audio_ctx 1500) however short the clip.
+# Shrinking it to fit the clip roughly halves encode time on the GTX 980. 50
+# ctx frames per second of audio, plus headroom; too small a context makes
+# whisper truncate or hallucinate, hence the floor.
+AUDIO_CTX_PER_SECOND=50
+AUDIO_CTX_HEADROOM=128
+AUDIO_CTX_MIN=384
+AUDIO_CTX_MAX=1500
+
+
+function notify
+{
+    # Shares one dunst stack tag, so each message replaces the last
+    local timeout="$1"; shift
+    notify-send --app-name=dictate --expire-time="$timeout" \
+                --hint=string:x-dunst-stack-tag:dictate "$@"
+}
+
+
+function recorder_running
+{
+    [[ -f "$PID_FILE" ]] && kill -0 "$(< "$PID_FILE")" 2>/dev/null
+}
+
+
+function check_installed
+{
+    # This script lives on main and the i3 binding exists on every box, but
+    # whisper is only installed where someone ran sysbs --install-whisper. Fail
+    # with a pointer rather than silently.
+    local missing=()
+    [[ -x "$WHISPER_CLI" ]]   || missing+=( whisper-cli )
+    [[ -f "$DICTATE_MODEL" ]] || missing+=( "model $(basename "$DICTATE_MODEL")" )
+    local cmd
+    for cmd in pw-record xdotool xclip; do
+        command -v "$cmd" >/dev/null || missing+=( "$cmd" )
+    done
+    if (( ${#missing[@]} )); then
+        notify 8000 "dictate: not installed on $(uname -n)" \
+               "Missing: ${missing[*]}\nRun: sysbs --install-whisper"
+        echo "dictate: missing ${missing[*]}; run sysbs --install-whisper" >&2
+        exit 1
+    fi
+}
+
+
+function start_recording
+{
+    check_installed
+
+    rm -f "$RECORDING"
+    pw-record --rate "$SAMPLE_RATE" --channels 1 --format s16 "$RECORDING" >>"$LOG" 2>&1 &
+    echo $! > "$PID_FILE"
+    notify 0 "🎙 Listening…" "Press again to transcribe"
+}
+
+
+function stop_recorder
+{
+    local pid
+    pid="$(< "$PID_FILE")"
+    rm -f "$PID_FILE"
+    # SIGINT lets pw-record finalise the WAV header before exiting
+    kill -INT "$pid" 2>/dev/null
+    for _ in {1..50}; do
+        kill -0 "$pid" 2>/dev/null || return 0
+        sleep 0.05
+    done
+    kill -KILL "$pid" 2>/dev/null
+}
+
+
+function audio_ctx_for
+{
+    local seconds="$1"
+    awk -v s="$seconds" -v per="$AUDIO_CTX_PER_SECOND" -v pad="$AUDIO_CTX_HEADROOM" \
+        -v lo="$AUDIO_CTX_MIN" -v hi="$AUDIO_CTX_MAX" \
+        'BEGIN { c = int(s * per + pad); if (c < lo) c = lo; if (c > hi) c = hi; print c }'
+}
+
+
+function transcribe_and_type
+{
+    stop_recorder
+    touch "$BUSY_FILE"
+    trap 'rm -f "$BUSY_FILE"' EXIT
+
+    # s16 mono: 2 bytes per sample, 44-byte header
+    local bytes seconds
+    bytes="$(stat -c %s "$RECORDING" 2>/dev/null || echo 0)"
+    seconds="$(awk -v b="$bytes" -v r="$SAMPLE_RATE" 'BEGIN { printf "%.2f", (b - 44) / (2 * r) }')"
+    if awk -v s="$seconds" -v m="$MIN_SECONDS" 'BEGIN { exit !(s < m) }'; then
+        notify 1500 "dictate" "Too short, nothing transcribed"
+        return
+    fi
+
+    notify 0 "⏳ Transcribing…" "${seconds}s of audio"
+    local text
+    text="$(
+        "$WHISPER_CLI" --model "$DICTATE_MODEL" --file "$RECORDING" \
+                       --language "$DICTATE_LANG" \
+                       --no-timestamps --no-prints \
+                       --beam-size 1 --best-of 1 \
+                       --audio-ctx "$(audio_ctx_for "$seconds")" \
+                       2>>"$LOG" |
+            sed -E 's/\[[A-Z_ ]+\]//g; s/^[[:space:]]+//; s/[[:space:]]+$//' |
+            grep -v '^$' |
+            paste -sd ' '
+    )"
+
+    if [[ -z "$text" ]]; then
+        notify 2000 "dictate" "Heard nothing"
+        return
+    fi
+
+    printf '%s' "$text" | xclip -selection clipboard
+    xdotool type --clearmodifiers --delay 2 -- "$text"
+    notify 1500 "✓ Dictated" "$text"
+}
+
+
+function cancel
+{
+    recorder_running && stop_recorder
+    rm -f "$PID_FILE" "$RECORDING"
+    notify 1000 "dictate" "Cancelled"
+}
+
+
+mkdir -p "$STATE_DIR"
+
+case "${1:-toggle}" in
+    toggle)
+        if recorder_running; then
+            transcribe_and_type
+        elif [[ -f "$BUSY_FILE" ]]; then
+            notify 1500 "dictate" "Still transcribing the last one"
+        else
+            start_recording
+        fi
+        ;;
+    start)  recorder_running || start_recording ;;
+    stop)   recorder_running && transcribe_and_type ;;
+    cancel) cancel ;;
+    *)      echo "usage: dictate [toggle|start|stop|cancel]" >&2; exit 1 ;;
+esac
