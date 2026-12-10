@@ -79,6 +79,31 @@ shipped by the driver package. That blacklist is load-bearing — it is the only
 thing keeping nouveau off the GPU now that `nomodeset` is gone from the
 mainline entry.
 
+### Compute: the system CUDA cannot target this card — use Vulkan
+
+The GTX 980 is compute capability **5.2**. **CUDA 13 dropped Maxwell**: the
+installed `cuda` 13.4's `nvcc --list-gpu-arch` starts at `compute_75`, so
+nothing built against it (including repo packages linked to it, such as
+`onnxruntime-cuda` and `magma-cuda`) carries kernels this card can run. The
+driver reporting "CUDA Version: 13.0" in `nvidia-smi` doesn't change this. That
+figure is the newest runtime the driver accepts, not a promise that the card
+can run it.
+
+GPU compute here therefore goes through **Vulkan**. The 580 driver ships the
+ICD (`nvidia_icd.json`, Vulkan 1.4). `whisper.cpp` is built that way by
+`sysbs --install-whisper` (2026-12-10). ggml's Vulkan backend reports this card
+as `fp16: 0 | int dot: 0 | matrix cores: none`, so it runs scalar fp32
+shaders. That's correct, but slow for the hardware. Measured on 11 s of
+speech with `large-v3-turbo-q5_0`: encode 3.6 s on GPU against 6.6 s on 12
+CPU threads. Flash attention (on by default) is worth about 20%; leave it on.
+
+If more speed is ever needed, the route is a **second, CUDA 12.x toolkit**
+alongside the first (AUR `cuda-12.8` or `cuda-12.6`; 12.x still builds
+sm_52, with deprecation warnings) for a cuBLAS build. Not done: it's a
+multi-GB install that probably also needs an older gcc than the system one.
+CUDA 12 is the last line that will ever support this card, so nothing else
+will open up later.
+
 ## Audio — PipeWire
 
 Migrated from PulseAudio to **PipeWire** on 2026-10-27. One server now handles
@@ -389,12 +414,14 @@ The 3.6 TB NTFS drive mounts as `fuseblk` — userspace `ntfs-3g` — not the
 in-kernel `ntfs3`. `findmnt --verify` flags it. Works fine, but `ntfs3` is
 considerably faster for large transfers.
 
-### 5. `cuda` 13.4.3 against a 580-branch driver
+### 5. `cuda` 13.4.3 is dead weight on this card
 
-Worth verifying rather than assuming. CUDA 13.x wants a recent driver and the
-580 branch is roughly its floor, so this may be fine — but it has never been
-tested, and the OpenCL mismatch below shows this class of problem fails
-silently.
+**Answered 2026-12-10**: CUDA 13 cannot target Maxwell at all (see
+[Compute](#compute-the-system-cuda-cannot-target-this-card--use-vulkan)).
+The open question is whether to keep `cuda`, `cudnn`, `magma-cuda` and
+`onnxruntime-cuda` installed at all. They take several GB, and the GPU
+paths in them cannot run on the 980. Check what depends on them before
+removing anything. A future non-Maxwell card would make them useful again.
 
 ### 6. Wayland — aspirational, low priority
 
@@ -629,6 +656,14 @@ than a prompt. Worth pairing with a `flatpak update`, because the same driver
 bump that orphans the old extension is what requires the new one.
 
 ## Change log
+
+**2026-12-10**: Installed `whisper.cpp` (speech-to-text) on the GPU via a new
+`sysbs --install-whisper`. Backlog item 5 is now answered: CUDA 13 dropped
+Maxwell, so the system toolkit cannot build for the 980, and the install uses
+ggml's Vulkan backend instead. Added `vulkan-headers` and `spirv-headers` (build
+deps) and `vulkan-tools`. Verified the installed `whisper-cli` uses `Vulkan0`
+and transcribes correctly. Its speed is recorded under Compute, along with the
+CUDA 12 route that was considered and not taken.
 
 **2026-12-07**: Webcam stopped working without any visible error. The
 kernel found it and `uvcvideo` bound it, but `/dev/video*` stayed
