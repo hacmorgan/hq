@@ -580,7 +580,7 @@ function install_whisper
         say "pacman -S --needed ${build_deps[*]}"
         say "clone/pull ggml-org/whisper.cpp into $src_dir"
         say "build with GGML_VULKAN=ON, copy whisper-{cli,server,bench} to $bin_dir"
-        say "download $model_url to $model_dir/"
+        say "download $model_url to $model_dir/, link it as $model_dir/dictate.bin"
         return
     fi
 
@@ -627,7 +627,14 @@ function install_whisper
             die "Failed to download $model_url"
     fi
 
+    # applications/dictate and its whisper-server unit (dots/systemd/user) use
+    # whichever model this points at
+    ln -sfn $_verbose "ggml-${model}.bin" "$model_dir/dictate.bin"
+    systemctl --user daemon-reload
+    systemctl --user try-restart whisper-server.service  # pick up a new model
+
     say "whisper.cpp installed: whisper-cli -m $model_dir/ggml-${model}.bin -f <audio>"
+    say "Dictation: \$mod+Shift+v in i3 (runs applications/dictate; needs --install-python-module)"
 }
 
 
