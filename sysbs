@@ -580,7 +580,7 @@ function install_whisper
         say "pacman -S --needed ${build_deps[*]}"
         say "clone/pull ggml-org/whisper.cpp into $src_dir"
         say "build with GGML_VULKAN=ON, copy whisper-{cli,server,bench} to $bin_dir"
-        say "download $model_url to $model_dir/, link it as $model_dir/dictate.bin"
+        say "download $model_url and Silero VAD to $model_dir/, link the model as $model_dir/dictate.bin"
         return
     fi
 
@@ -625,6 +625,17 @@ function install_whisper
         curl -fL --progress-bar -o "$model_dir/ggml-${model}.bin.part" "$model_url" &&
             mv "$model_dir/ggml-${model}.bin.part" "$model_dir/ggml-${model}.bin" ||
             die "Failed to download $model_url"
+    fi
+
+    # Silero VAD for the server: decides which audio dictate sends is speech
+    # (dictate's own loudness check can't, at this mic's level), and returns
+    # nothing for silence where whisper would invent "Thank you."
+    local vad_model="ggml-silero-v6.2.0.bin"
+    if [[ ! -f "$model_dir/$vad_model" ]]; then
+        curl -fL --progress-bar -o "$model_dir/$vad_model.part" \
+             "https://huggingface.co/ggml-org/whisper-vad/resolve/main/$vad_model" &&
+            mv "$model_dir/$vad_model.part" "$model_dir/$vad_model" ||
+            die "Failed to download $vad_model"
     fi
 
     # applications/dictate and its whisper-server unit (dots/systemd/user) use
