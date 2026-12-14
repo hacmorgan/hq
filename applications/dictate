@@ -49,36 +49,40 @@ STATE_DIR = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "dictate"
 PID_FILE = STATE_DIR / "session.pid"
 FINISHING_FILE = STATE_DIR / "finishing"
 LOG_FILE = STATE_DIR / "log"
+LAST_SESSION_AUDIO = STATE_DIR / "last-session.raw"
 
 SAMPLE_RATE = 16000
 FRAME_MS = 30
 FRAME_SAMPLES = SAMPLE_RATE * FRAME_MS // 1000
 FRAME_BYTES = FRAME_SAMPLES * 2  # s16 mono
 
-# Phrase splitting: a phrase ends after PAUSE_MS of quiet, once it holds at
-# least MIN_SPEECH_MS of speech and MIN_PHRASE_S of audio. Whisper hallucinates
-# repetitions on very short clips ("Ask not. Ask not. Ask not."), so short bits
-# ride along with the next phrase, unless LONG_PAUSE_MS of quiet says nothing
-# more is coming. A phrase is cut regardless at MAX_PHRASE_S.
+# Segmenting. Audio is never discarded between cuts: the detector only decides
+# where to cut, so a misjudged noise floor costs an odd cut, not lost words.
+# A segment ends after PAUSE_MS of quiet once it holds MIN_PHRASE_S of audio
+# (whisper hallucinates repetitions on very short clips, so short bits ride
+# along with the next), after LONG_PAUSE_MS of quiet regardless, or at
+# MAX_PHRASE_S. A segment is sent only if it has MIN_SPEECH_MS of frames
+# clearly above the background; silence makes whisper invent "Thank you."
 PAUSE_MS = int(os.environ.get("DICTATE_PAUSE_MS", 600))
 LONG_PAUSE_MS = 2000
 MIN_SPEECH_MS = 250
 MIN_PHRASE_S = 3
-PREROLL_MS = 300
-TAIL_MS = 200
+PREROLL_MS = 500
+TAIL_MS = 300
 MAX_PHRASE_S = 25
 
-# A frame counts as speech when it is this far above the noise floor, and above
-# an absolute floor so a dead-quiet input doesn't make hiss "speech". The floor
-# is a high percentile of the last NOISE_WINDOW_MS of non-speech frames, and a
-# phrase starts only after ONSET_MS of consecutive speech, so lone spikes of
-# background noise don't start one.
-SPEECH_ABOVE_FLOOR_DB = 6
+# Levels relative to the noise floor, which is the quiet end (NOISE_PERCENTILE)
+# of the last NOISE_WINDOW_MS of *all* frames. It must not depend on what was
+# classified as speech: an earlier floor learned only from "non-speech" frames
+# locked itself at speaking level when speech began with the recording, and
+# then dropped quieter speech for as long as it continued (2026-12-14). The
+# room noise here is bursty, with frames spanning ~15 dB above its quiet end,
+# so "quiet" sits above that and "loud" (clearly speech) higher still.
+NOISE_WINDOW_MS = 10000
+NOISE_PERCENTILE = 0.1
+QUIET_BELOW_FLOOR_PLUS_DB = 15
+LOUD_ABOVE_FLOOR_PLUS_DB = 18
 SPEECH_MIN_DBFS = -55
-NOISE_WINDOW_MS = 3000
-NOISE_PERCENTILE = 0.9
-NOISE_SPREAD_DB = 15
-ONSET_MS = 90
 
 # Whisper encodes a 30 s window (audio_ctx 1500) however short the clip.
 # Shrinking it to fit the phrase cuts a phrase from ~2.7 s to ~1.2 s on the
@@ -168,17 +172,16 @@ def control(command):
 
 # --- session (one background process per recording) ---------------------------
 
-class PhraseSplitter:
-    """Cuts a stream of 30 ms frames into phrases at pauses."""
+class Segmenter:
+    """Cuts a stream of 30 ms frames into contiguous segments at pauses."""
 
     def __init__(self, emit):
         self.emit = emit
-        self.noise = collections.deque(maxlen=NOISE_WINDOW_MS // FRAME_MS)
-        self.preroll = []
-        self.phrase = None       # frames of the phrase in progress
-        self.onset_frames = 0
-        self.speech_frames = 0
-        self.quiet_frames = 0
+        self.levels = collections.deque(maxlen=NOISE_WINDOW_MS // FRAME_MS)
+        self.frames = []   # (frame, loud, quiet) since the last cut
+        self.loud_frames = 0
+        self.quiet_run = 0
+        self.position = 0  # frames seen, for logging
 
     @staticmethod
     def dbfs(frame):
@@ -188,60 +191,54 @@ class PhraseSplitter:
 
     @property
     def noise_floor(self):
-        # The loud end of recent background, not its average: room noise here
-        # is bursty (frames span 20 dB), and a floor at its mean or minimum
-        # lets the bursts pass as speech
-        if not self.noise:
-            return SPEECH_MIN_DBFS - SPEECH_ABOVE_FLOOR_DB
-        levels = sorted(self.noise)
-        loud = levels[int(NOISE_PERCENTILE * (len(levels) - 1))]
-        quiet = levels[int(0.1 * (len(levels) - 1))]
-        # Cap the floor above the quiet end. Noise spans ~15 dB here, so the cap
-        # doesn't bite on it; but if speech starts the moment recording does,
-        # the floor learns speech, and the cap pulls it back down via the
-        # breaths and gaps between words.
-        return min(loud, quiet + NOISE_SPREAD_DB)
-
-    def is_speech(self, level):
-        speech = level > max(self.noise_floor + SPEECH_ABOVE_FLOOR_DB, SPEECH_MIN_DBFS)
-        # Learn the floor only between phrases: the quiet frames inside speech
-        # would otherwise drag it up until speech itself reads as noise. The
-        # first moments are learned regardless, before the floor is trusted.
-        learning = len(self.noise) < self.noise.maxlen // 4
-        if learning or (self.phrase is None and not speech):
-            self.noise.append(level)
-        return speech
+        # From the first frame on: a fixed default here instead let the first
+        # few frames of room noise read as speech
+        levels = sorted(self.levels)
+        return levels[int(NOISE_PERCENTILE * (len(levels) - 1))]
 
     def feed(self, frame):
-        speech = self.is_speech(self.dbfs(frame))
-        if self.phrase is None:
-            self.preroll.append(frame)
-            del self.preroll[:-(PREROLL_MS // FRAME_MS)]
-            self.onset_frames = self.onset_frames + 1 if speech else 0
-            if self.onset_frames * FRAME_MS >= ONSET_MS:
-                self.phrase, self.preroll = self.preroll, []
-                self.speech_frames, self.quiet_frames = self.onset_frames, 0
-                self.onset_frames = 0
+        level = self.dbfs(frame)
+        self.levels.append(level)
+        floor = self.noise_floor
+        loud = level > max(floor + LOUD_ABOVE_FLOOR_PLUS_DB, SPEECH_MIN_DBFS)
+        quiet = level < max(floor + QUIET_BELOW_FLOOR_PLUS_DB, SPEECH_MIN_DBFS)
+        self.position += 1
+        self.frames.append((frame, loud, quiet))
+        self.loud_frames += loud
+        self.quiet_run = self.quiet_run + 1 if quiet else 0
+
+        if not self.loud_frames:
+            # Nothing speech-like yet: keep only enough lead-in for a soft start
+            del self.frames[:-(PREROLL_MS // FRAME_MS)]
             return
-        self.phrase.append(frame)
-        if speech:
-            self.speech_frames += 1
-            self.quiet_frames = 0
-        else:
-            self.quiet_frames += 1
-        quiet_ms = self.quiet_frames * FRAME_MS
-        phrase_ms = len(self.phrase) * FRAME_MS
-        if quiet_ms >= LONG_PAUSE_MS or phrase_ms >= MAX_PHRASE_S * 1000:
-            self.flush()
-        elif quiet_ms >= PAUSE_MS and phrase_ms - quiet_ms >= MIN_PHRASE_S * 1000:
-            self.flush()
+        quiet_ms = self.quiet_run * FRAME_MS
+        length_ms = len(self.frames) * FRAME_MS
+        if (quiet_ms >= LONG_PAUSE_MS
+                or length_ms >= MAX_PHRASE_S * 1000
+                or (quiet_ms >= PAUSE_MS and length_ms - quiet_ms >= MIN_PHRASE_S * 1000)):
+            self.cut()
+
+    def cut(self):
+        frames, self.frames = self.frames, []
+        loud_ms = self.loud_frames * FRAME_MS
+        self.loud_frames = self.quiet_run = 0
+        if not frames:
+            return
+        end_s = self.position * FRAME_MS / 1000
+        span = f"{end_s - len(frames) * FRAME_MS / 1000:.1f}-{end_s:.1f}s"
+        if loud_ms < MIN_SPEECH_MS:
+            if loud_ms:
+                log(f"skipped {span}: only {loud_ms} ms above floor+{LOUD_ABOVE_FLOOR_PLUS_DB} dB "
+                    f"(floor {self.noise_floor:.1f} dBFS)")
+            return
+        # Trim the trailing pause; leading silence was trimmed as it arrived
+        last_sound = max(i for i, (_, _, quiet) in enumerate(frames) if not quiet)
+        frames = frames[:last_sound + 1 + TAIL_MS // FRAME_MS]
+        log(f"segment {span}: {loud_ms} ms loud, floor {self.noise_floor:.1f} dBFS")
+        self.emit(b"".join(frame for frame, _, _ in frames))
 
     def flush(self):
-        if self.phrase and self.speech_frames * FRAME_MS >= MIN_SPEECH_MS:
-            keep = len(self.phrase) - max(0, self.quiet_frames - TAIL_MS // FRAME_MS)
-            self.emit(b"".join(self.phrase[:keep]))
-        self.phrase = None
-        self.speech_frames = self.quiet_frames = 0
+        self.cut()
 
 
 def server_up():
@@ -365,11 +362,16 @@ def session():
     notify(0, "🎙 Listening…", "Press again to stop")
 
     def read_audio():
-        splitter = PhraseSplitter(phrases.put)
-        while frame := recorder.stdout.read(FRAME_BYTES):
-            if len(frame) == FRAME_BYTES:
-                splitter.feed(frame)
-        splitter.flush()
+        # The session's raw audio is kept (tmpfs, last session only) so a
+        # dropped phrase can be replayed through the Segmenter offline:
+        #   ffplay -f s16le -ar 16000 -ch_layout mono $XDG_RUNTIME_DIR/dictate/last-session.raw
+        segmenter = Segmenter(phrases.put)
+        with open(LAST_SESSION_AUDIO, "wb") as keep:
+            while frame := recorder.stdout.read(FRAME_BYTES):
+                keep.write(frame)
+                if len(frame) == FRAME_BYTES:
+                    segmenter.feed(frame)
+        segmenter.flush()
         phrases.put(None)
 
     reader = threading.Thread(target=read_audio, daemon=True)
