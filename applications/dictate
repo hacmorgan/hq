@@ -70,6 +70,17 @@ MIN_SPEECH_MS = 150
 MIN_PHRASE_S = 3
 PREROLL_MS = 500
 MAX_PHRASE_S = 25
+# A pause cut falls on the quietest frame of the pause, not where the pause
+# was detected: that is the onset of the next word as often as not, and the
+# server's Silero VAD then trims a word that starts its segment. Cut on the
+# onset, "with the 2.4.1 image" lost its "with" (2026-12-15); cut 200 ms
+# earlier, at the quietest frame, it kept it. Segments don't overlap: reaching
+# back into the pause for more lead-in caught the "s" of the word before, and
+# whisper typed that word twice.
+
+# Silero pads each speech run by this much (default 30 ms) before whisper
+# hears it, so it doesn't shave soft word edges
+VAD_SPEECH_PAD_MS = 200
 
 # Levels relative to the noise floor, which is the quiet end (NOISE_PERCENTILE)
 # of the last NOISE_WINDOW_MS of *all* frames. It must not depend on what was
@@ -104,7 +115,6 @@ AUDIO_CTX_HEADROOM = 128
 AUDIO_CTX_MIN = 768
 AUDIO_CTX_MAX = 1500
 
-PROMPT_CHARS = 200
 SERVER_START_TIMEOUT_S = 60
 
 
@@ -223,9 +233,10 @@ class Segmenter:
             del self.frames[:-(PREROLL_MS // FRAME_MS)]
             return
         length_ms = len(self.frames) * FRAME_MS
-        if (self.paused(LONG_PAUSE_MS)
-                or length_ms >= MAX_PHRASE_S * 1000
-                or (self.paused(PAUSE_MS) and length_ms - PAUSE_MS >= MIN_PHRASE_S * 1000)):
+        if self.paused(LONG_PAUSE_MS) or (
+                self.paused(PAUSE_MS) and length_ms - PAUSE_MS >= MIN_PHRASE_S * 1000):
+            self.cut(in_pause=True)
+        elif length_ms >= MAX_PHRASE_S * 1000:
             self.cut()
 
     def paused(self, ms):
@@ -235,23 +246,32 @@ class Segmenter:
         quiet = sum(q for _, _, q in self.frames[-n:])
         return quiet >= PAUSE_QUIET_FRACTION * n
 
-    def cut(self):
-        frames, self.frames = self.frames, []
-        loud_ms = self.loud_frames * FRAME_MS
-        self.loud_frames = 0
-        if not frames:
+    def cut(self, in_pause=False):
+        frames, at = self.frames, len(self.frames)
+        if in_pause:
+            # Quietest frame of the pause (by level, smoothed over 3 frames)
+            pause_start = len(frames) - PAUSE_MS // FRAME_MS
+            levels = [self.dbfs(frame) for frame, _, _ in frames[pause_start:]]
+            smoothed = [sum(levels[max(0, i - 1):i + 2]) / len(levels[max(0, i - 1):i + 2])
+                        for i in range(len(levels))]
+            at = pause_start + smoothed.index(min(smoothed))
+        # The rest of the pause starts the next segment
+        sent, self.frames = frames[:at], frames[at:]
+        self.loud_frames = sum(loud for _, loud, _ in self.frames)
+        loud_ms = sum(loud for _, loud, _ in sent) * FRAME_MS
+        if not sent:
             return
-        end_s = self.position * FRAME_MS / 1000
-        span = f"{end_s - len(frames) * FRAME_MS / 1000:.1f}-{end_s:.1f}s"
+        end_s = (self.position - (len(frames) - at)) * FRAME_MS / 1000
+        span = f"{end_s - len(sent) * FRAME_MS / 1000:.1f}-{end_s:.1f}s"
         if loud_ms < MIN_SPEECH_MS:
             if loud_ms:
                 log(f"skipped {span}: only {loud_ms} ms above floor+{LOUD_ABOVE_FLOOR_PLUS_DB} dB "
                     f"(floor {self.noise_floor:.1f} dBFS)")
             return
-        # The trailing pause is kept: soft final words read as "quiet" and were
-        # lost when it was trimmed, and Silero on the server strips silence
+        # The pause up to the cut is kept: soft final words read as "quiet" and
+        # were lost when it was trimmed, and Silero on the server strips silence
         log(f"segment {span}: {loud_ms} ms loud, floor {self.noise_floor:.1f} dBFS")
-        self.emit(b"".join(frame for frame, _, _ in frames))
+        self.emit(b"".join(frame for frame, _, _ in sent))
 
     def flush(self):
         self.cut()
@@ -283,22 +303,29 @@ def to_wav(pcm):
     return buf.getvalue()
 
 
-def transcribe(pcm, prompt, vad=True):
+def transcribe(pcm, vad=True):
     seconds = len(pcm) / (2 * SAMPLE_RATE)
     audio_ctx = int(seconds * AUDIO_CTX_PER_SECOND + AUDIO_CTX_HEADROOM)
     audio_ctx = min(max(audio_ctx, AUDIO_CTX_MIN), AUDIO_CTX_MAX)
     # The server keeps per-request settings for later requests, so send every
-    # one each time, prompt included even when empty
+    # one each time, the empty prompt included
     fields = {
         "response_format": "json",
         "language": LANGUAGE,
         "temperature": "0.0",
         "no_timestamps": "true",
         "audio_ctx": str(audio_ctx),
-        "prompt": prompt,
+        # No prompt. The text typed so far, sent as context, misled whisper at
+        # every cut that wasn't a sentence end: after "...updated the
+        # cluster." it heard "with the 2.4.1 image" as "This is with the 2.4.1
+        # image", and with the full stop left off it took an 11 s phrase as
+        # already said and returned only its last clause (2026-12-15).
+        # Without a prompt every saved session transcribes word for word.
+        "prompt": "",
         # Silero VAD (loaded by the server): strips non-speech, and returns
         # nothing for a segment that holds none instead of a hallucination
         "vad": "true" if vad else "false",
+        "vad_speech_pad_ms": str(VAD_SPEECH_PAD_MS),
     }
     boundary = uuid.uuid4().hex
     body = io.BytesIO()
@@ -326,6 +353,11 @@ def clean(text):
     text = re.sub(r"\[[^\]]*\]", "", text)
     text = re.sub(r"^\s*\([^)]*\)\s*$", "", text, flags=re.M)
     text = " ".join(text.split())
+    # Whisper writes a pause as an ellipsis ("I think... we should"), and a
+    # phrase cut mid-sentence ends in one. Here a pause is someone thinking,
+    # not punctuation, so drop it: mid-text it becomes a space, at the end
+    # nothing, and the next phrase carries on the sentence.
+    text = re.sub(r"\s*(?:\.{2,}|…)\s*", " ", text).strip()
     # Safety net for whisper's repetition loop: the same sentence back to back
     # (case and end punctuation aside) is kept once
     sentences = re.findall(r"[^.!?]+[.!?]*\s*", text)
@@ -356,7 +388,7 @@ def session():
             try:
                 wait_for_server()
                 # vad off: VAD would skip the model entirely on silence
-                transcribe(bytes(SAMPLE_RATE * 2), "", vad=False)
+                transcribe(bytes(SAMPLE_RATE * 2), vad=False)
             except Exception as e:
                 log(f"warm-up failed: {e!r}")
         threading.Thread(target=warm_up, daemon=True).start()
@@ -404,7 +436,7 @@ def session():
             continue
         try:
             wait_for_server()
-            text = transcribe(pcm, " ".join(typed)[-PROMPT_CHARS:])
+            text = transcribe(pcm)
         except Exception as e:  # keep draining so the recorder can stop cleanly
             error = e
             log(f"error: {e!r}")
