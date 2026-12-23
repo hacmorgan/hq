@@ -8,8 +8,14 @@ cd "$(dirname "$0")"
 secret_assets="${HQ_SECRET:-$HOME/.hq-secret}/hq/gui/dashboard/assets"
 rm -rf assets
 mkdir assets
+# Every folder pubspec.yaml declares must exist, or the build fails
+grep -oE '^ +- assets/[^ ]*/$' pubspec.yaml | sed 's/^ *- //' | xargs mkdir -p
 if [[ -d "$secret_assets" ]]; then
-    cp -r "$secret_assets"/. assets/
+    # Images only: the GIMP sources beside them would otherwise ship in the app
+    dest="$PWD/assets"
+    (cd "$secret_assets" &&
+        find . -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) \
+            -exec cp --parents {} "$dest/" \;)
 else
     echo "warning: $secret_assets not found (sysbs --install-hq-secret); cards will have no photos" >&2
 fi

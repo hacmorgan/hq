@@ -622,9 +622,9 @@ class _MyHomePageState extends State<MyHomePage> {
                 children: [
                   const CardPhotoCarousel(
                     images: [
-                      'assets/christmas-2026-1.jpg',
-                      'assets/christmas-2026-2.jpg',
-                      'assets/christmas-2026-3.jpg',
+                      'assets/xmas-2025/buddas.png',
+                      'assets/xmas-2025/dress.png',
+                      'assets/xmas-2025/whip.png',
                     ],
                     fallback: Icon(Icons.park, size: 100, color: Colors.green),
                   ),
