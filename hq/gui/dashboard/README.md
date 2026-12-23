@@ -7,14 +7,36 @@ A general dashboard for life
 To set up the dashboard from scratch on a new machine, run:
 
 ```bash
-sysbs --setup-dashboard
+sysbs --install-hq-secret --setup-dashboard
 ```
 
 This will:
-1. Build the Flutter web app (`build_dashboard.sh`)
-2. Symlink `dashboard-api.service` and `dashboard-ui.service` from `hq/etc/systemd/` to `/etc/systemd/system/`
-3. Run `systemctl daemon-reload`
-4. Enable and start both services
+1. Clone hq-secret to `~/.hq-secret` (skip `--install-hq-secret` if it's already there)
+2. Build the Flutter web app (`build_dashboard.sh`), copying the card photos in from hq-secret
+3. Symlink `dashboard-api.service` and `dashboard-ui.service` from `hq/etc/systemd/` to `/etc/systemd/system/`
+4. Run `systemctl daemon-reload`
+5. Enable and start both services
+6. Print the address to open, e.g. `http://192.168.1.23:10499`
+
+Nothing in it is tied to one machine's IP: both services listen on every interface, and the
+UI calls the API on whichever host it was loaded from. So on a different laptop or network
+it's just setup, then open `http://<LAN IP>:10499` (`ip -4 route get 1.1.1.1` prints the
+LAN IP as `src`). To listen on one address only, set `DASHBOARD_HOST` in the services
+(`sudo systemctl edit dashboard-api.service`).
+
+The services assume the same layout as here: user `hamish`, hq at `~/hq`, a Python env at
+`~/venvs/current` with `fastapi`, `uvicorn`, `pyyaml` and hq installed, and Flutter on
+`PATH` or at `~/flutter`. The API accepts recipe edits from anyone who can reach it, so
+only leave it up on a network you trust. If another device can't connect, check the
+laptop's firewall allows ports 10498 and 10499.
+
+### Card photos
+
+The cards' photos are private, so they live in hq-secret under the same path
+(`~/.hq-secret/hq/gui/dashboard/assets/`, or `$HQ_SECRET/...`). `build_dashboard.sh`
+copies them into `assets/` here (gitignored) before building. Add a photo by putting it
+there and referencing it as `assets/<name>` in `lib/main.dart`, then rebuild. Without
+hq-secret the build still works and the cards show fallback icons.
 
 ## Rebuilding after changes
 
@@ -56,7 +78,7 @@ flutter run -d chrome --debug
 Or as a remote web server:
 ```bash
 cd hq/gui/dashboard
-flutter run -d web-server --debug --web-hostname 192.168.0.247 --web-port 10499
+flutter run -d web-server --debug --web-hostname 0.0.0.0 --web-port 10499
 ```
 
 ### UI (static server, same as service)

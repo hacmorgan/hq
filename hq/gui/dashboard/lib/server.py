@@ -7,6 +7,7 @@ Backend API for dashboard
 
 
 import json
+import os
 import yaml
 from fastapi import FastAPI
 import uvicorn
@@ -255,4 +256,6 @@ def get_why_emily_is_great() -> Response:
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="192.168.0.247", port=10498)
+    # All interfaces by default, so a fresh machine serves on whatever LAN address it
+    # gets. The UI finds the API on the host it was loaded from, port 10498.
+    uvicorn.run(app, host=os.environ.get("DASHBOARD_HOST", "0.0.0.0"), port=10498)

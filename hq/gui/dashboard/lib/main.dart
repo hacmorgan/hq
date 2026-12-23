@@ -4,6 +4,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+/// The API runs on the same machine that served this page, so the dashboard works
+/// from whichever laptop and network it's hosted on without a rebuild.
+final String apiBase = 'http://${Uri.base.host}:10498';
+
 void main() {
   runApp(MyApp());
 }
@@ -90,7 +94,7 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   Future<void> fetchRecipes() async {
-    final response = await http.get(Uri.parse('http://192.168.0.247:10498/recipes'), headers: {
+    final response = await http.get(Uri.parse('$apiBase/recipes'), headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
       });
@@ -106,7 +110,7 @@ class _MyHomePageState extends State<MyHomePage> {
   Future<void> fetchRecipeIndex() async {
     try {
       final response = await http.get(
-        Uri.parse('http://192.168.0.247:10498/recipe-index'),
+        Uri.parse('$apiBase/recipe-index'),
         headers: {'Accept': 'application/json'},
       );
       if (response.statusCode == 200) {
@@ -127,7 +131,7 @@ class _MyHomePageState extends State<MyHomePage> {
     try {
       String denestedRecipeId = recipeId.replaceAll("/", "..");
       final response =
-          await http.get(Uri.parse('http://192.168.0.247:10498/recipes/$denestedRecipeId'));
+          await http.get(Uri.parse('$apiBase/recipes/$denestedRecipeId'));
 
       if (response.statusCode != 200) {
         throw Exception('Failed to load recipe details');
@@ -204,7 +208,7 @@ class _MyHomePageState extends State<MyHomePage> {
     try {
       String denestedRecipeId = recipeId.replaceAll("/", "..");
       final response = await http.put(
-        Uri.parse('http://192.168.0.247:10498/recipes/$denestedRecipeId'),
+        Uri.parse('$apiBase/recipes/$denestedRecipeId'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({'content': content}),
       );
@@ -221,7 +225,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   Future<void> fetchRelationshipTime() async {
     try {
-      final response = await http.get(Uri.parse('http://192.168.0.247:10498/relationship_time'));
+      final response = await http.get(Uri.parse('$apiBase/relationship_time'));
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = json.decode(utf8.decode(response.bodyBytes));
@@ -248,7 +252,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   Future<void> fetchWhyEmilyIsGreat() async {
     try {
-      final response = await http.get(Uri.parse('http://192.168.0.247:10498/why_emily_is_great'));
+      final response = await http.get(Uri.parse('$apiBase/why_emily_is_great'));
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = json.decode(utf8.decode(response.bodyBytes));
@@ -289,7 +293,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Image.asset(
-                    'birthday-bom-2025.jpg',
+                    'assets/birthday-bom-2025.jpg',
                     height: 500,
                     errorBuilder: (context, error, stackTrace) =>
                       const Icon(Icons.cake, size: 100, color: Colors.pink),
@@ -356,7 +360,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Image.asset(
-                    'anniversary-2025.jpg',
+                    'assets/anniversary-2025.jpg',
                     height: 500,
                     errorBuilder: (context, error, stackTrace) =>
                       const Icon(Icons.cake, size: 100, color: Colors.pink),
@@ -435,7 +439,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Image.asset(
-                    '3k-millenniversary.jpg',
+                    'assets/3k-millenniversary.jpg',
                     height: 500,
                     errorBuilder: (context, error, stackTrace) =>
                       const Icon(Icons.cake, size: 100, color: Colors.pink),
@@ -502,7 +506,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Image.asset(
-                    '2026-bday.jpg',
+                    'assets/2026-bday.jpg',
                     height: 500,
                     errorBuilder: (context, error, stackTrace) =>
                       const Icon(Icons.cake, size: 100, color: Colors.pink),
@@ -602,6 +606,88 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
+  void _show2026ChristmasDialog() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Merry Christmas! 🎄'),
+          content: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.7,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CardPhotoCarousel(
+                    images: [
+                      'assets/christmas-2026-1.jpg',
+                      'assets/christmas-2026-2.jpg',
+                      'assets/christmas-2026-3.jpg',
+                    ],
+                    fallback: Icon(Icons.park, size: 100, color: Colors.green),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    // TODO: fill in Christmas greeting
+                    'Merry Christmas mi amor ❤️',
+                    style: TextStyle(fontSize: 18),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  // TODO: fill in Christmas message paragraphs
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Love you ∞ + 1',
+                    style: TextStyle(fontSize: 14),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('kthxbai'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// One of the card bubbles stacked in the bottom right corner, newest at the bottom
+  Widget _cardBubble(Color? color, IconData icon, VoidCallback onTap,
+      {Color? iconColor = Colors.pink}) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                spreadRadius: 1,
+                blurRadius: 3,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Icon(icon, color: iconColor, size: 30),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -623,142 +709,18 @@ class _MyHomePageState extends State<MyHomePage> {
           _widgetOptions()[_selectedIndex],
           Positioned(
             right: 16,
-            bottom: 304,
-            child: GestureDetector(
-              onTap: _show2025BirthdayDialog,
-              child: Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: Colors.pink[100],
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      spreadRadius: 1,
-                      blurRadius: 3,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.cake,
-                  color: Colors.pink,
-                  size: 30,
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            right: 16,
-            bottom: 232,
-            child: GestureDetector(
-              onTap: _show2025AnniversaryDialog,
-              child: Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: Colors.cyan[100],
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      spreadRadius: 1,
-                      blurRadius: 3,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.favorite,
-                  color: Colors.pink,
-                  size: 30,
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            right: 16,
-            bottom: 160,
-            child: GestureDetector(
-              onTap: _show3kMillenniversaryDialog,
-              child: Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: Colors.deepPurple[400],
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      spreadRadius: 1,
-                      blurRadius: 3,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.three_k,
-                  color: Colors.pink,
-                  size: 30,
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            right: 16,
-            bottom: 88,
-            child: GestureDetector(
-              onTap: _show2026BirthdayDialog,
-              child: Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: Colors.pink[300],
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      spreadRadius: 1,
-                      blurRadius: 3,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.cake,
-                  color: Colors.pink,
-                  size: 30,
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            right: 16,
             bottom: 16,
-            child: GestureDetector(
-              onTap: _show2026AnniversaryDialog,
-              child: Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: Colors.cyan[300],
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      spreadRadius: 1,
-                      blurRadius: 3,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.all_inclusive,
-                  color: Colors.pink,
-                  size: 30,
-                ),
-              ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _cardBubble(Colors.pink[100], Icons.cake, _show2025BirthdayDialog),
+                _cardBubble(Colors.cyan[100], Icons.favorite, _show2025AnniversaryDialog),
+                _cardBubble(Colors.deepPurple[400], Icons.three_k, _show3kMillenniversaryDialog),
+                _cardBubble(Colors.pink[300], Icons.cake, _show2026BirthdayDialog),
+                _cardBubble(Colors.cyan[300], Icons.all_inclusive, _show2026AnniversaryDialog),
+                _cardBubble(Colors.green[300], Icons.park, _show2026ChristmasDialog,
+                    iconColor: Colors.red[700]),
+              ],
             ),
           ),
         ],
@@ -881,6 +843,113 @@ Map? _findBasis(List<Map> scopes) {
 
 /// One display block of a `notes:` string: either a reflowed prose paragraph or
 /// a chunk the author laid out by hand, kept verbatim.
+/// Photos for a card, one at a time: swipe, or click the arrows or dots to move
+/// between them.
+class CardPhotoCarousel extends StatefulWidget {
+  const CardPhotoCarousel({
+    super.key,
+    required this.images,
+    required this.fallback,
+    this.height = 500,
+  });
+
+  final List<String> images;
+
+  /// Shown in place of a photo that fails to load
+  final Widget fallback;
+  final double height;
+
+  @override
+  State<CardPhotoCarousel> createState() => _CardPhotoCarouselState();
+}
+
+class _CardPhotoCarouselState extends State<CardPhotoCarousel> {
+  final _controller = PageController();
+  int _page = 0;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _goTo(int page) {
+    _controller.animateToPage(page,
+        duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+  }
+
+  Widget _arrow(IconData icon, int target) {
+    return Material(
+      color: Colors.black38,
+      shape: const CircleBorder(),
+      child: IconButton(
+        icon: Icon(icon, color: Colors.white),
+        onPressed: () => _goTo(target),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screen = MediaQuery.of(context).size;
+    final last = widget.images.length - 1;
+    // A fixed size: AlertDialog sizes its content by intrinsic width, which a PageView
+    // can't report, and leaving room for the dots keeps them on screen on a phone.
+    return SizedBox(
+      width: min(screen.width - 160, 600.0),
+      height: min(widget.height, screen.height * 0.55) + 28,
+      child: Column(
+        children: [
+          Expanded(
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                PageView(
+                  controller: _controller,
+                  onPageChanged: (page) => setState(() => _page = page),
+                  children: [
+                    for (final image in widget.images)
+                      Image.asset(
+                        image,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) =>
+                            Center(child: widget.fallback),
+                      ),
+                  ],
+                ),
+                if (_page > 0)
+                  Positioned(left: 4, child: _arrow(Icons.chevron_left, _page - 1)),
+                if (_page < last)
+                  Positioned(right: 4, child: _arrow(Icons.chevron_right, _page + 1)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i <= last; i++)
+                GestureDetector(
+                  onTap: () => _goTo(i),
+                  child: Container(
+                    width: 10,
+                    height: 10,
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i == _page ? Colors.green[700] : Colors.grey[400],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+        ],
+      ),
+    );
+  }
+}
+
 class _NotesBlock {
   const _NotesBlock(this.text,
       {required this.preformatted, this.heading = false});

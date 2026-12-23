@@ -835,6 +835,11 @@ function setup_dashboard
 
     say "Enabling and starting dashboard services..."
     sudo systemctl enable --now dashboard-api.service dashboard-ui.service
+
+    # The services listen on every interface, so this is just the address to hand out
+    local lan_ip
+    lan_ip="$( ip -4 route get 1.1.1.1 2>/dev/null | awk '{ for (i = 1; i < NF; i++) if ($i == "src") print $(i + 1) }' )"
+    say "Dashboard is up at http://${lan_ip:-<LAN IP>}:10499"
 }
 
 
