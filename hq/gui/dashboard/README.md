@@ -34,8 +34,10 @@ laptop's firewall allows ports 10498 and 10499.
 
 The cards' photos are private, so they live in hq-secret under the same path
 (`~/.hq-secret/hq/gui/dashboard/assets/`, or `$HQ_SECRET/...`). `build_dashboard.sh`
-copies them into `assets/` here (gitignored) before building. Add a photo by putting it
-there and referencing it as `assets/<name>` in `lib/main.dart`, then rebuild. Without
+copies the images (not the `.xcf` sources beside them) into `assets/` here (gitignored)
+before building. Add a photo by committing it to hq-secret and referencing it as
+`assets/<name>` in `lib/main.dart`, then rebuild. A new subfolder also needs its own line
+under `assets:` in `pubspec.yaml`; Flutter doesn't recurse into them. Without
 hq-secret the build still works and the cards show fallback icons.
 
 ## Rebuilding after changes
