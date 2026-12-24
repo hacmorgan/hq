@@ -138,6 +138,22 @@ over whatever link is up. No restart is needed: wait half a minute before
 diagnosing. The old socket lingers on enzo in `FIN-WAIT-1` for a while, which
 is harmless.
 
+**Locking is enzo's job while connected.** Neither of this box's own idle
+paths locks while barrierc has a live connection to a server: `idle-lock`
+stands down, and `lock-screen --xss` ignores the X screensaver. The second
+matters because i3 sets `xset s 600`, and xss-lock locks whenever the
+screensaver activates. The first version (2026-12-01) only covered
+`idle-lock`, so diegbro kept locking itself. (diego escaped only because its
+long-running X session had the screensaver timeout at 0.) Enzo's `lock-screen` locks
+and unlocks it remotely, so one password on enzo frees every screen (see
+enzo-arch.md, item 7). Away from enzo it idle-locks as usual, and it locks on
+suspend regardless. Before 2026-12-01 the laptops locked on their own timers
+while being used through enzo: input forwarded by barrier only counts as
+activity on the screen that has the cursor. Remote locking needs enzo's ssh
+key in `authorized_keys` here. Enzo runs this box's `lock-screen` through i3's
+IPC socket rather than `loginctl lock-session`, which would arrive through
+xss-lock and be ignored.
+
 ## Next: 26.04
 
 Checked 2026-11-23 against Launchpad, GitHub and Arch:
@@ -158,6 +174,8 @@ Checked 2026-11-23 against Launchpad, GitHub and Arch:
   barrier config to match (see above).
 - **NVIDIA**: install the `-open` driver fresh on 26.04.
 - **ssh key**: create one and add it to GitHub so the clone can pull.
+- **enzo's key** goes in `authorized_keys`, or enzo can't lock and unlock
+  this box with itself (see [Barrier](#barrier)).
 - **MACs** don't change on reinstall, so the router reservations survive. The
   `known_hosts` entries on enzo won't, because the host key is regenerated:
   remove both `.165` and `.4` lines.
@@ -165,8 +183,25 @@ Checked 2026-11-23 against Launchpad, GitHub and Arch:
 - **Session packages**: reinstall the hand-installed set (see
   [Session dependencies](#session-dependencies-nothing-installs)).
 - **Branch**: this is the point to let `diegbro-ubuntu` diverge from `diego`.
+- **kitty**: relink `dots/kitty/local.conf` → `hosts/<hostname>.conf`.
 
 ## Change log
+
+**2026-12-02**: diegbro still locked itself, through xss-lock and the X
+screensaver rather than `idle-lock`. That path now stands down too (see
+[Barrier](#barrier)). Kitty font sizes are set per host (both 16 since 2026-12-02; keep them even,
+Fantasque Sans Mono renders better at even sizes).
+`kitty.conf` includes `local.conf`, an untracked symlink on each laptop to
+`dots/kitty/hosts/<hostname>.conf`, so the shared branch doesn't have to split.
+**Recreate the symlink after a reinstall.** kitty 0.32 (24.04) has no
+`geninclude`, and nothing exports the hostname into the X session, so it
+can't be picked automatically. 26.04's kitty may allow that.
+
+**2026-12-01**: Both laptops now lock and unlock with enzo while connected
+to barrier (see [Barrier](#barrier)). Their own idle lock had been firing
+because barrier input on enzo doesn't count as activity here. diego
+hadn't been locking at all: its session still predated the `xprintidle`
+install, so `idle-lock` wasn't running.
 
 **2026-11-23**: Inducted. Merged into `diego` the same day.
 - Set up the new box: moved the clone off its stale pre-rebase `diego`, linked

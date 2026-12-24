@@ -1,0 +1,17 @@
+# whisper.cpp server for applications/dictate, which starts it on first use
+# rather than at login: it holds ~800 MB of VRAM while running. Installed by
+# `sysbs --install-whisper`, which builds the binary and points dictate.bin at
+# the chosen model.
+#
+# Stop it to free the VRAM: systemctl --user stop whisper-server
+
+[Unit]
+Description=whisper.cpp speech-to-text server (dictation)
+ConditionPathExists=%h/.local/bin/whisper-server
+ConditionPathExists=%h/.local/share/whisper/dictate.bin
+ConditionPathExists=%h/.local/share/whisper/ggml-silero-v6.2.0.bin
+
+[Service]
+ExecStart=%h/.local/bin/whisper-server --host 127.0.0.1 --port 8178 --model %h/.local/share/whisper/dictate.bin --vad-model %h/.local/share/whisper/ggml-silero-v6.2.0.bin --language en
+Restart=on-failure
+RestartSec=2

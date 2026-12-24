@@ -12,7 +12,8 @@ from pathlib import Path
 
 mimetypes.add_type('application/wasm', '.wasm')
 
-HOST = '192.168.0.247'
+# All interfaces by default, so a fresh machine serves on whatever LAN address it gets
+HOST = os.environ.get('DASHBOARD_HOST', '0.0.0.0')
 PORT = 10499
 SERVE_DIR = Path(__file__).parent.parent / 'build' / 'web'
 

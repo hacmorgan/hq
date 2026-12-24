@@ -16,6 +16,7 @@ Manager entry). The dominant constraint on this box is the **GPU**: see
 | GPU | **NVIDIA GTX 980** (GM204, Maxwell, PCI `10de:13c0`) |
 | NVMe | 931.5 GB — `/boot` (600M, vfat), swap (15G), `/` (500G ext4), Windows partitions, spare 97G ext4 |
 | SATA | 3.6 TB NTFS, label `games`, mounted `/mnt/storage` |
+| Webcam | GenBasic Streaming Webcam (`0bda:567a`, UVC + USB mic). **Do not use USB port 5-1** (see 2026-12-07) |
 
 ## Graphics
 
@@ -77,6 +78,31 @@ Don't plan around it; do remember it exists.
 shipped by the driver package. That blacklist is load-bearing — it is the only
 thing keeping nouveau off the GPU now that `nomodeset` is gone from the
 mainline entry.
+
+### Compute: the system CUDA cannot target this card — use Vulkan
+
+The GTX 980 is compute capability **5.2**. **CUDA 13 dropped Maxwell**: the
+installed `cuda` 13.4's `nvcc --list-gpu-arch` starts at `compute_75`, so
+nothing built against it (including repo packages linked to it, such as
+`onnxruntime-cuda` and `magma-cuda`) carries kernels this card can run. The
+driver reporting "CUDA Version: 13.0" in `nvidia-smi` doesn't change this. That
+figure is the newest runtime the driver accepts, not a promise that the card
+can run it.
+
+GPU compute here therefore goes through **Vulkan**. The 580 driver ships the
+ICD (`nvidia_icd.json`, Vulkan 1.4). `whisper.cpp` is built that way by
+`sysbs --install-whisper` (2026-12-10). ggml's Vulkan backend reports this card
+as `fp16: 0 | int dot: 0 | matrix cores: none`, so it runs scalar fp32
+shaders. That's correct, but slow for the hardware. Measured on 11 s of
+speech with `large-v3-turbo-q5_0`: encode 3.6 s on GPU against 6.6 s on 12
+CPU threads. Flash attention (on by default) is worth about 20%; leave it on.
+
+If more speed is ever needed, the route is a **second, CUDA 12.x toolkit**
+alongside the first (AUR `cuda-12.8` or `cuda-12.6`; 12.x still builds
+sm_52, with deprecation warnings) for a cuBLAS build. Not done: it's a
+multi-GB install that probably also needs an older gcc than the system one.
+CUDA 12 is the last line that will ever support this card, so nothing else
+will open up later.
 
 ## Audio — PipeWire
 
@@ -388,12 +414,14 @@ The 3.6 TB NTFS drive mounts as `fuseblk` — userspace `ntfs-3g` — not the
 in-kernel `ntfs3`. `findmnt --verify` flags it. Works fine, but `ntfs3` is
 considerably faster for large transfers.
 
-### 5. `cuda` 13.4.3 against a 580-branch driver
+### 5. `cuda` 13.4.3 is dead weight on this card
 
-Worth verifying rather than assuming. CUDA 13.x wants a recent driver and the
-580 branch is roughly its floor, so this may be fine — but it has never been
-tested, and the OpenCL mismatch below shows this class of problem fails
-silently.
+**Answered 2026-12-10**: CUDA 13 cannot target Maxwell at all (see
+[Compute](#compute-the-system-cuda-cannot-target-this-card--use-vulkan)).
+The open question is whether to keep `cuda`, `cudnn`, `magma-cuda` and
+`onnxruntime-cuda` installed at all. They take several GB, and the GPU
+paths in them cannot run on the 980. Check what depends on them before
+removing anything. A future non-Maxwell card would make them useful again.
 
 ### 6. Wayland — aspirational, low priority
 
@@ -504,6 +532,28 @@ comes back the first night the cursor is left on a laptop that stays awake.
 `screenSaverSync` would normally pull the cursor home, but browsers block the
 X screensaver, so it can't be relied on.
 
+**One password for every screen.** Since 2026-12-01, enzo's `lock-screen`
+also locks every connected barrier client and unlocks them when enzo is
+unlocked (`dots/i3/barrier-clients`). The clients' own `idle-lock` stands down
+while they're connected. Before this, the laptops locked on their own
+10-minute idle timers while being used only through enzo, because input
+forwarded by barrier counts only on the screen that has the cursor, and each
+needed its own password. Design points:
+- Clients come from the server's live `:24800` connections, not a host list,
+  so a laptop that's away or has changed IP is left alone.
+- Clients are locked only once enzo's i3lock has run for a second, because a
+  failed local lock must not leave the laptops locked.
+- Locking runs the client's own `lock-screen` over ssh through the client's
+  i3 IPC socket, which provides the session's display environment. It used
+  `loginctl lock-session` at first, but that goes through the client's
+  xss-lock, and a connected client now has to ignore xss-lock's screensaver
+  trigger. (i3's `xset s 600` makes xss-lock lock after 10 min of no local
+  input, which is what kept locking diegbro.) Unlocking just kills i3lock. Both need enzo's ssh key in each laptop's
+  `authorized_keys`.
+- Accepted trade-offs: unlocking enzo unlocks laptops that may be in another
+  room. If enzo's X dies while locked, the laptops unlock too. A client that
+  drops off barrier while locked stays locked and needs its own password.
+
 **Barrier crashes when a monitor wakes mid-switch.** On 2026-11-24 at 14:22,
 barriers 2.4 segfaulted in `libXi` (`XPeekEvent` → `_XCopyEventCookie`). The
 cursor was crossing to diego while the Acer EI491CR (DisplayPort) dropped and
@@ -606,6 +656,48 @@ than a prompt. Worth pairing with a `flatpak update`, because the same driver
 bump that orphans the old extension is what requires the new one.
 
 ## Change log
+
+**2026-12-10**: Installed `whisper.cpp` (speech-to-text) on the GPU via a new
+`sysbs --install-whisper`. Backlog item 5 is now answered: CUDA 13 dropped
+Maxwell, so the system toolkit cannot build for the 980, and the install uses
+ggml's Vulkan backend instead. Added `vulkan-headers` and `spirv-headers` (build
+deps) and `vulkan-tools`. Verified the installed `whisper-cli` uses `Vulkan0`
+and transcribes correctly. Its speed is recorded under Compute, along with the
+CUDA 12 route that was considered and not taken.
+
+**2026-12-07**: Webcam stopped working without any visible error. The
+kernel found it and `uvcvideo` bound it, but `/dev/video*` stayed
+`root:root 0600`, with no `video` group, no seat ACL and no `ID_V4L*`
+properties. udev had never finished processing it. In port **5-1** (bus 5, the
+Matisse USB controller `0a:00.3`, which the AudioBox also uses at 5-2) the
+camera's built-in USB microphone times out on control transfers (`cannot set
+freq ... to ep 0x82`, `failed to get current value ... (-110)`). udev's worker
+hung on that sound-card probe and `udevadm settle` timed out, so the video
+node's permission rules never ran. Moved to port 1-2, where it enumerated
+cleanly and got normal permissions. Nothing changed in config. Not yet known
+whether 5-1 fails only with this camera or with any device that has a USB audio
+interface. Diagnostic: `ls -l /dev/video*` should show `root video` with a
+trailing `+`, and `udevadm settle -t 2` must not time out.
+
+Same day, unrelated: onboard audio "not working" was a cable in the rear
+**blue** Line In socket instead of the green Line Out. The ALC887's jack sensing
+showed it immediately (`amixer -c 1 contents | grep -A2 Jack`), and PipeWire
+marks the Starship/Matisse output ports "not available" when the green socket
+is empty.
+
+**2026-12-02**: Barrier clients kept locking themselves through xss-lock's X
+screensaver trigger, which the 2026-12-01 change missed. Connected clients
+now ignore it, and the server's remote lock bypasses xss-lock (item 7 note).
+Also corrected the i3 config comment that said the screensaver doesn't drive
+the lock: through xss-lock, it does.
+
+**2026-12-01**: enzo's lock now locks and unlocks the barrier laptops with
+it, and their own idle lock stands down while connected (item 7 note). Also
+set i3 `focus_on_window_activation urgent`: the default `smart` let Claude in
+Chrome activate its tab and pull focus off whatever was being typed in on a
+visible workspace. Trade-off: anything that asks i3 to show its window (such
+as opening a link from a terminal) now only gets flagged as urgent, and focus
+doesn't move.
 
 **2026-11-24**: barriers segfaulted when a DisplayPort monitor woke during a
 screen crossing. `.xinitrc` now respawns it (item 7 note).

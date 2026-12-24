@@ -562,6 +562,93 @@ function install_zellij
 }
 
 
+function install_whisper
+{
+    # whisper.cpp built against Vulkan rather than CUDA. CUDA 13 dropped
+    # Maxwell (sm_5x), so on a GTX 980 the system cuda package cannot target
+    # the card; Vulkan needs only the driver's ICD. See etc/boxes/enzo-arch.md.
+    local install_prefix="${options_install_prefix:-$HOME/.local}"
+    local bin_dir="$install_prefix/bin"
+    local src_dir="$HOME/src/foss/whisper.cpp"
+    local model="${options_whisper_model:-large-v3-turbo-q5_0}"
+    local model_dir="${XDG_DATA_HOME:-$HOME/.local/share}/whisper"
+    local model_url="https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-${model}.bin"
+    local build_deps=( cmake shaderc glslang vulkan-headers spirv-headers vulkan-icd-loader
+                       xdotool xclip libnotify )  # last three: applications/dictate
+
+    if (( options_dry_run )); then
+        say "pacman -S --needed ${build_deps[*]}"
+        say "clone/pull ggml-org/whisper.cpp into $src_dir"
+        say "build with GGML_VULKAN=ON, copy whisper-{cli,server,bench} to $bin_dir"
+        say "download $model_url and Silero VAD to $model_dir/, link the model as $model_dir/dictate.bin"
+        return
+    fi
+
+    if (( options_no_sudo )); then
+        say "--no-sudo: skipping build deps, assuming present: ${build_deps[*]}"
+    else
+        sudo pacman -S --needed --noconfirm "${build_deps[@]}" ||
+            die "Failed to install whisper.cpp build dependencies"
+    fi
+
+    if [[ -d "$src_dir/.git" ]]; then
+        git -C "$src_dir" pull --ff-only || die "Failed to update $src_dir"
+    else
+        mkdir -p "$(dirname "$src_dir")"
+        git clone https://github.com/ggml-org/whisper.cpp "$src_dir" ||
+            die "Failed to clone whisper.cpp"
+    fi
+
+    # Static build: the installed binaries carry no libwhisper/libggml .so, so
+    # nothing has to be added to the library path.
+    cmake -S "$src_dir" -B "$src_dir/build-sysbs" \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DBUILD_SHARED_LIBS=OFF \
+          -DGGML_VULKAN=ON \
+          -DGGML_CCACHE=OFF \
+          -DWHISPER_BUILD_TESTS=OFF &&
+        cmake --build "$src_dir/build-sysbs" -j "$(nproc)" ||
+        die "Failed to build whisper.cpp"
+
+    mkdir -p "$bin_dir"
+    local bin
+    for bin in whisper-cli whisper-server whisper-bench; do
+        install -m755 $_verbose "$src_dir/build-sysbs/bin/$bin" "$bin_dir/$bin" ||
+            die "Failed to install $bin"
+    done
+
+    mkdir -p "$model_dir"
+    if [[ -f "$model_dir/ggml-${model}.bin" ]]; then
+        say "Model $model already present in $model_dir"
+    else
+        say "Downloading model $model to $model_dir"
+        curl -fL --progress-bar -o "$model_dir/ggml-${model}.bin.part" "$model_url" &&
+            mv "$model_dir/ggml-${model}.bin.part" "$model_dir/ggml-${model}.bin" ||
+            die "Failed to download $model_url"
+    fi
+
+    # Silero VAD for the server: decides which audio dictate sends is speech
+    # (dictate's own loudness check can't, at this mic's level), and returns
+    # nothing for silence where whisper would invent "Thank you."
+    local vad_model="ggml-silero-v6.2.0.bin"
+    if [[ ! -f "$model_dir/$vad_model" ]]; then
+        curl -fL --progress-bar -o "$model_dir/$vad_model.part" \
+             "https://huggingface.co/ggml-org/whisper-vad/resolve/main/$vad_model" &&
+            mv "$model_dir/$vad_model.part" "$model_dir/$vad_model" ||
+            die "Failed to download $vad_model"
+    fi
+
+    # applications/dictate and its whisper-server unit (dots/systemd/user) use
+    # whichever model this points at
+    ln -sfn $_verbose "ggml-${model}.bin" "$model_dir/dictate.bin"
+    systemctl --user daemon-reload
+    systemctl --user try-restart whisper-server.service  # pick up a new model
+
+    say "whisper.cpp installed: whisper-cli -m $model_dir/ggml-${model}.bin -f <audio>"
+    say "Dictation: \$mod+Shift+v in i3 (runs applications/dictate; needs --install-python-module)"
+}
+
+
 function install_hq_secret
 {
     if (( options_dry_run )); then
@@ -748,6 +835,11 @@ function setup_dashboard
 
     say "Enabling and starting dashboard services..."
     sudo systemctl enable --now dashboard-api.service dashboard-ui.service
+
+    # The services listen on every interface, so this is just the address to hand out
+    local lan_ip
+    lan_ip="$( ip -4 route get 1.1.1.1 2>/dev/null | awk '{ for (i = 1; i < NF; i++) if ($i == "src") print $(i + 1) }' )"
+    say "Dashboard is up at http://${lan_ip:-<LAN IP>}:10499"
 }
 
 
@@ -846,6 +938,7 @@ function options
 --install-cpp-manpages; Install C++ stdlib manpages using https://github.com/jeaye/stdman
 --install-fonts; Unpack fantasque (noLoopK) and FiraCode (ligatures) to /usr/share/fonts/fantasque
 --install-gitbutler; Install GitButler via the official install script
+--install-whisper; Build whisper.cpp (Vulkan backend) into --install-prefix/bin, download a model to ~/.local/share/whisper, and install deps of the dictate i3 binding
 --install-hq-secret;
 --install-oh-my-zsh; Self explanatory
 --install-packages; Install all packages in etc/packagelist that aren't commented out
@@ -864,6 +957,7 @@ function options
 --update-package-list; Find installed packages that aren't already in etc/packagelist
 --upgrade-mirrorlist; Refresh the Arch mirrorlist with reflector (fastest recent https mirrors)
 --verbose,-v; Talk the talk AND walk the walk
+--whisper-model=<name>; default=large-v3-turbo-q5_0; ggml model for --install-whisper (e.g. base.en, small.en, large-v3-turbo)
 EOF
 }
 
@@ -929,6 +1023,7 @@ fi
 (( options_install_hq_claude ))           && install_hq_claude
 (( options_install_mattpocock_skills ))   && install_mattpocock_skills
 (( options_install_gitbutler ))           && install_gitbutler
+(( options_install_whisper ))             && install_whisper
 (( options_setup_dashboard ))             && setup_dashboard
 (( options_setup_local_llm_client ))      && setup_local_llm_client
 

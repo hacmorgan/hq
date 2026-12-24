@@ -1,0 +1,470 @@
+#!/usr/bin/env python3
+
+"""
+dictate - toggle speech-to-text that types as you talk
+
+    dictate [toggle|start|stop|cancel]      (default: toggle)
+
+First press starts recording. Audio is split at pauses, and each finished
+phrase is transcribed by a local whisper-server and typed into the focused
+window while you keep talking. The second press stops recording; only the last
+phrase is still to come. cancel stops without typing anything further.
+
+The whole session's text is left on the clipboard at the end, in case focus
+moved. Installed by `sysbs --install-whisper`; bound in i3 to $mod+Shift+v.
+
+Stdlib only, so it runs under whichever python the hq scripts are installed
+with.
+"""
+
+import array
+import collections
+import io
+import json
+import math
+import os
+import queue
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+import uuid
+import wave
+from pathlib import Path
+
+
+HOME = Path.home()
+WHISPER_SERVER = HOME / ".local/bin/whisper-server"
+MODEL = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "whisper/dictate.bin"
+VAD_MODEL = MODEL.with_name("ggml-silero-v6.2.0.bin")  # loaded by the server unit
+SERVICE = "whisper-server.service"
+SERVER = "http://127.0.0.1:8178"
+LANGUAGE = os.environ.get("DICTATE_LANG", "en")
+
+STATE_DIR = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "dictate"
+PID_FILE = STATE_DIR / "session.pid"
+FINISHING_FILE = STATE_DIR / "finishing"
+LOG_FILE = STATE_DIR / "log"
+LAST_SESSION_AUDIO = STATE_DIR / "last-session.raw"
+
+SAMPLE_RATE = 16000
+FRAME_MS = 30
+FRAME_SAMPLES = SAMPLE_RATE * FRAME_MS // 1000
+FRAME_BYTES = FRAME_SAMPLES * 2  # s16 mono
+
+# Segmenting. Audio is never discarded between cuts: the detector only decides
+# where to cut, so a misjudged noise floor costs an odd cut, not lost words.
+# A segment ends after PAUSE_MS of quiet once it holds MIN_PHRASE_S of audio
+# (whisper hallucinates repetitions on very short clips, so short bits ride
+# along with the next), after LONG_PAUSE_MS of quiet regardless, or at
+# MAX_PHRASE_S. A segment is sent if it has MIN_SPEECH_MS of frames above the
+# background; the server's Silero VAD then decides what is actually speech.
+PAUSE_MS = int(os.environ.get("DICTATE_PAUSE_MS", 600))
+LONG_PAUSE_MS = 2000
+MIN_SPEECH_MS = 150
+MIN_PHRASE_S = 3
+PREROLL_MS = 500
+MAX_PHRASE_S = 25
+# A pause cut falls on the quietest frame of the pause, not where the pause
+# was detected: that is the onset of the next word as often as not, and the
+# server's Silero VAD then trims a word that starts its segment. Cut on the
+# onset, "with the 2.4.1 image" lost its "with" (2026-12-15); cut 200 ms
+# earlier, at the quietest frame, it kept it. Segments don't overlap: reaching
+# back into the pause for more lead-in caught the "s" of the word before, and
+# whisper typed that word twice.
+
+# Silero pads each speech run by this much (default 30 ms) before whisper
+# hears it, so it doesn't shave soft word edges
+VAD_SPEECH_PAD_MS = 200
+
+# Levels relative to the noise floor, which is the quiet end (NOISE_PERCENTILE)
+# of the last NOISE_WINDOW_MS of *all* frames. It must not depend on what was
+# classified as speech: an earlier floor learned only from "non-speech" frames
+# locked itself at speaking level when speech began with the recording, and
+# then dropped quieter speech for as long as it continued (2026-12-14).
+#
+# Loudness only picks cut points and keeps pure silence off the server; it
+# can't separate speech from noise at this mic's level (speech peaks ~-35 dBFS,
+# ~18 dB over a steady ~-53 floor). Silero VAD on the server does that, so
+# these margins sit low, well inside quiet speech. Raising them to reject
+# noise is what made whole sessions come back "Heard nothing".
+NOISE_WINDOW_MS = 10000
+NOISE_PERCENTILE = 0.1
+# Measured on a real session: soft speech ~-44..-48 dBFS, silence ~-50..-57,
+# floor ~-53. At +8 dB a trailing "shorter" read as quiet, the pause fired
+# mid-word, and the remnant was too faint to send. The two thresholds are
+# equal so nothing between them is lost; a silence segment sent by mistake
+# costs ~20 ms, since VAD returns nothing for it. At +5 dB some silence frames
+# read as sound, so a pause is PAUSE_QUIET_FRACTION quiet frames, not a run.
+QUIET_BELOW_FLOOR_PLUS_DB = 5
+LOUD_ABOVE_FLOOR_PLUS_DB = 5
+PAUSE_QUIET_FRACTION = 0.8
+SPEECH_MIN_DBFS = -55
+
+# Whisper encodes a 30 s window (audio_ctx 1500) however short the clip.
+# Shrinking it to fit the phrase cuts a phrase from ~2.7 s to ~1.2 s on the
+# GTX 980. Below 768, short phrases come back repeated over and over (measured
+# 2026-12-11: 384 and 512 repeat, 640 repeated one phrase ten times).
+AUDIO_CTX_PER_SECOND = 50
+AUDIO_CTX_HEADROOM = 128
+AUDIO_CTX_MIN = 768
+AUDIO_CTX_MAX = 1500
+
+SERVER_START_TIMEOUT_S = 60
+
+
+def log(*parts):
+    with open(LOG_FILE, "a") as f:
+        print(time.strftime("%H:%M:%S"), *parts, file=f)
+
+
+def notify(timeout_ms, summary, body=""):
+    # One dunst stack tag, so each message replaces the last
+    subprocess.run(
+        ["notify-send", "--app-name=dictate", f"--expire-time={timeout_ms}",
+         "--hint=string:x-dunst-stack-tag:dictate", summary, body],
+        check=False,
+    )
+
+
+def session_pid():
+    try:
+        pid = int(PID_FILE.read_text())
+        os.kill(pid, 0)
+        return pid
+    except (FileNotFoundError, ValueError, ProcessLookupError):
+        return None
+
+
+# --- control (runs on each key press) ----------------------------------------
+
+def check_installed():
+    # This script lives on main and the i3 binding exists on every box, but
+    # whisper is only installed where someone ran sysbs --install-whisper.
+    missing = []
+    if not os.access(WHISPER_SERVER, os.X_OK):
+        missing.append("whisper-server")
+    if not MODEL.exists():
+        missing.append(f"model ({MODEL})")
+    if not VAD_MODEL.exists():
+        missing.append(f"VAD model ({VAD_MODEL.name})")
+    missing += [c for c in ("pw-record", "xdotool", "xclip", "systemctl") if not shutil.which(c)]
+    if missing:
+        msg = f"Missing: {', '.join(missing)}\nRun: sysbs --install-whisper"
+        notify(8000, f"dictate: not installed on {os.uname().nodename}", msg)
+        sys.exit(f"dictate: {msg}")
+
+
+def start():
+    check_installed()
+    with open(LOG_FILE, "a") as log_fh:
+        subprocess.Popen(
+            [sys.executable, os.path.abspath(__file__), "_session"],
+            start_new_session=True, stdin=subprocess.DEVNULL,
+            stdout=log_fh, stderr=log_fh,
+        )
+
+
+def control(command):
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    pid = session_pid()
+    if command == "toggle":
+        command = "stop" if pid else "start"
+    if command == "start":
+        if pid:
+            return
+        start()
+    elif command == "stop":
+        if not pid:
+            return
+        if FINISHING_FILE.exists():
+            notify(1500, "dictate", "Still finishing the last phrase")
+            return
+        os.kill(pid, signal.SIGINT)
+    elif command == "cancel":
+        if pid:
+            os.kill(pid, signal.SIGTERM)
+    else:
+        sys.exit(__doc__)
+
+
+# --- session (one background process per recording) ---------------------------
+
+class Segmenter:
+    """Cuts a stream of 30 ms frames into contiguous segments at pauses."""
+
+    def __init__(self, emit):
+        self.emit = emit
+        self.levels = collections.deque(maxlen=NOISE_WINDOW_MS // FRAME_MS)
+        self.frames = []   # (frame, loud, quiet) since the last cut
+        self.loud_frames = 0
+        self.position = 0  # frames seen, for logging
+
+    @staticmethod
+    def dbfs(frame):
+        samples = array.array("h", frame)
+        rms = math.sqrt(sum(s * s for s in samples) / len(samples)) or 1
+        return 20 * math.log10(rms / 32768)
+
+    @property
+    def noise_floor(self):
+        # From the first frame on: a fixed default here instead let the first
+        # few frames of room noise read as speech
+        levels = sorted(self.levels)
+        return levels[int(NOISE_PERCENTILE * (len(levels) - 1))]
+
+    def feed(self, frame):
+        level = self.dbfs(frame)
+        self.levels.append(level)
+        floor = self.noise_floor
+        loud = level > max(floor + LOUD_ABOVE_FLOOR_PLUS_DB, SPEECH_MIN_DBFS)
+        quiet = level < max(floor + QUIET_BELOW_FLOOR_PLUS_DB, SPEECH_MIN_DBFS)
+        self.position += 1
+        self.frames.append((frame, loud, quiet))
+        self.loud_frames += loud
+
+        if not self.loud_frames:
+            # Nothing speech-like yet: keep only enough lead-in for a soft start
+            del self.frames[:-(PREROLL_MS // FRAME_MS)]
+            return
+        length_ms = len(self.frames) * FRAME_MS
+        if self.paused(LONG_PAUSE_MS) or (
+                self.paused(PAUSE_MS) and length_ms - PAUSE_MS >= MIN_PHRASE_S * 1000):
+            self.cut(in_pause=True)
+        elif length_ms >= MAX_PHRASE_S * 1000:
+            self.cut()
+
+    def paused(self, ms):
+        n = ms // FRAME_MS
+        if len(self.frames) < n:
+            return False
+        quiet = sum(q for _, _, q in self.frames[-n:])
+        return quiet >= PAUSE_QUIET_FRACTION * n
+
+    def cut(self, in_pause=False):
+        frames, at = self.frames, len(self.frames)
+        if in_pause:
+            # Quietest frame of the pause (by level, smoothed over 3 frames)
+            pause_start = len(frames) - PAUSE_MS // FRAME_MS
+            levels = [self.dbfs(frame) for frame, _, _ in frames[pause_start:]]
+            smoothed = [sum(levels[max(0, i - 1):i + 2]) / len(levels[max(0, i - 1):i + 2])
+                        for i in range(len(levels))]
+            at = pause_start + smoothed.index(min(smoothed))
+        # The rest of the pause starts the next segment
+        sent, self.frames = frames[:at], frames[at:]
+        self.loud_frames = sum(loud for _, loud, _ in self.frames)
+        loud_ms = sum(loud for _, loud, _ in sent) * FRAME_MS
+        if not sent:
+            return
+        end_s = (self.position - (len(frames) - at)) * FRAME_MS / 1000
+        span = f"{end_s - len(sent) * FRAME_MS / 1000:.1f}-{end_s:.1f}s"
+        if loud_ms < MIN_SPEECH_MS:
+            if loud_ms:
+                log(f"skipped {span}: only {loud_ms} ms above floor+{LOUD_ABOVE_FLOOR_PLUS_DB} dB "
+                    f"(floor {self.noise_floor:.1f} dBFS)")
+            return
+        # The pause up to the cut is kept: soft final words read as "quiet" and
+        # were lost when it was trimmed, and Silero on the server strips silence
+        log(f"segment {span}: {loud_ms} ms loud, floor {self.noise_floor:.1f} dBFS")
+        self.emit(b"".join(frame for frame, _, _ in sent))
+
+    def flush(self):
+        self.cut()
+
+
+def server_up():
+    try:
+        urllib.request.urlopen(SERVER + "/", timeout=0.5).close()
+        return True
+    except (urllib.error.URLError, OSError):
+        return False
+
+
+def wait_for_server():
+    deadline = time.monotonic() + SERVER_START_TIMEOUT_S
+    while not server_up():
+        if time.monotonic() > deadline:
+            raise RuntimeError(f"whisper-server not answering on {SERVER}")
+        time.sleep(0.2)
+
+
+def to_wav(pcm):
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SAMPLE_RATE)
+        w.writeframes(pcm)
+    return buf.getvalue()
+
+
+def transcribe(pcm, vad=True):
+    seconds = len(pcm) / (2 * SAMPLE_RATE)
+    audio_ctx = int(seconds * AUDIO_CTX_PER_SECOND + AUDIO_CTX_HEADROOM)
+    audio_ctx = min(max(audio_ctx, AUDIO_CTX_MIN), AUDIO_CTX_MAX)
+    # The server keeps per-request settings for later requests, so send every
+    # one each time, the empty prompt included
+    fields = {
+        "response_format": "json",
+        "language": LANGUAGE,
+        "temperature": "0.0",
+        "no_timestamps": "true",
+        "audio_ctx": str(audio_ctx),
+        # No prompt. The text typed so far, sent as context, misled whisper at
+        # every cut that wasn't a sentence end: after "...updated the
+        # cluster." it heard "with the 2.4.1 image" as "This is with the 2.4.1
+        # image", and with the full stop left off it took an 11 s phrase as
+        # already said and returned only its last clause (2026-12-15).
+        # Without a prompt every saved session transcribes word for word.
+        "prompt": "",
+        # Silero VAD (loaded by the server): strips non-speech, and returns
+        # nothing for a segment that holds none instead of a hallucination
+        "vad": "true" if vad else "false",
+        "vad_speech_pad_ms": str(VAD_SPEECH_PAD_MS),
+    }
+    boundary = uuid.uuid4().hex
+    body = io.BytesIO()
+    for name, value in fields.items():
+        body.write(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n'
+                   f"{value}\r\n".encode())
+    body.write(f'--{boundary}\r\nContent-Disposition: form-data; name="file"; '
+               f'filename="phrase.wav"\r\nContent-Type: audio/wav\r\n\r\n'.encode())
+    body.write(to_wav(pcm))
+    body.write(f"\r\n--{boundary}--\r\n".encode())
+    request = urllib.request.Request(
+        SERVER + "/inference", data=body.getvalue(),
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+    )
+    started = time.monotonic()
+    with urllib.request.urlopen(request, timeout=60) as response:
+        text = json.load(response).get("text", "")
+    log(f"phrase {seconds:.1f}s ctx={audio_ctx} took {time.monotonic() - started:.2f}s: {text.strip()!r}")
+    return clean(text)
+
+
+def clean(text):
+    # Drop non-speech markers like [BLANK_AUDIO] and lines that are only
+    # (music) / (laughs), then collapse the line breaks whisper puts in
+    text = re.sub(r"\[[^\]]*\]", "", text)
+    text = re.sub(r"^\s*\([^)]*\)\s*$", "", text, flags=re.M)
+    text = " ".join(text.split())
+    # Whisper writes a pause as an ellipsis ("I think... we should"), and a
+    # phrase cut mid-sentence ends in one. Here a pause is someone thinking,
+    # not punctuation, so drop it: mid-text it becomes a space, at the end
+    # nothing, and the next phrase carries on the sentence.
+    text = re.sub(r"\s*(?:\.{2,}|…)\s*", " ", text).strip()
+    # Safety net for whisper's repetition loop: the same sentence back to back
+    # (case and end punctuation aside) is kept once
+    sentences = re.findall(r"[^.!?]+[.!?]*\s*", text)
+    kept = []
+    for sentence in sentences:
+        key = re.sub(r"[^a-z0-9 ]", "", sentence.lower()).strip()
+        if not (kept and key and key == kept[-1][0]):
+            kept.append((key, sentence))
+    return "".join(sentence for _, sentence in kept).strip()
+
+
+def type_text(text):
+    subprocess.run(["xdotool", "type", "--clearmodifiers", "--delay", "2", "--", text],
+                   check=False)
+
+
+def session():
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    PID_FILE.write_text(str(os.getpid()))
+    FINISHING_FILE.unlink(missing_ok=True)
+    log("session start")
+
+    if not server_up():
+        subprocess.run(["systemctl", "--user", "start", "--no-block", SERVICE], check=False)
+        # A fresh server's first request is ~2 s slower (Vulkan pipelines are
+        # built on first use). Pay that on silence while the user is speaking.
+        def warm_up():
+            try:
+                wait_for_server()
+                # vad off: VAD would skip the model entirely on silence
+                transcribe(bytes(SAMPLE_RATE * 2), vad=False)
+            except Exception as e:
+                log(f"warm-up failed: {e!r}")
+        threading.Thread(target=warm_up, daemon=True).start()
+
+    phrases = queue.Queue()
+    cancelled = threading.Event()
+    recorder = subprocess.Popen(
+        ["pw-record", "--raw", "--rate", str(SAMPLE_RATE), "--channels", "1",
+         "--format", "s16", "-"],
+        stdout=subprocess.PIPE, stdin=subprocess.DEVNULL,
+    )
+
+    def stop(signum, _frame):
+        if signum == signal.SIGTERM:
+            cancelled.set()
+        else:
+            FINISHING_FILE.touch()
+            notify(0, "⏳ Finishing…")
+        recorder.terminate()
+
+    signal.signal(signal.SIGINT, stop)
+    signal.signal(signal.SIGTERM, stop)
+    notify(0, "🎙 Listening…", "Press again to stop")
+
+    def read_audio():
+        # The session's raw audio is kept (tmpfs, last session only) so a
+        # dropped phrase can be replayed through the Segmenter offline:
+        #   ffplay -f s16le -ar 16000 -ch_layout mono $XDG_RUNTIME_DIR/dictate/last-session.raw
+        segmenter = Segmenter(phrases.put)
+        with open(LAST_SESSION_AUDIO, "wb") as keep:
+            while frame := recorder.stdout.read(FRAME_BYTES):
+                keep.write(frame)
+                if len(frame) == FRAME_BYTES:
+                    segmenter.feed(frame)
+        segmenter.flush()
+        phrases.put(None)
+
+    reader = threading.Thread(target=read_audio, daemon=True)
+    reader.start()
+
+    typed = []
+    error = None
+    while (pcm := phrases.get()) is not None:
+        if cancelled.is_set() or error:
+            continue
+        try:
+            wait_for_server()
+            text = transcribe(pcm)
+        except Exception as e:  # keep draining so the recorder can stop cleanly
+            error = e
+            log(f"error: {e!r}")
+            notify(8000, "dictate: transcription failed", f"{e}\nLog: {LOG_FILE}")
+            continue
+        if text and not cancelled.is_set():
+            type_text((" " if typed else "") + text)
+            typed.append(text)
+
+    recorder.wait()
+    full = " ".join(typed)
+    if cancelled.is_set():
+        notify(1000, "dictate", "Cancelled")
+    elif error:
+        pass
+    elif full:
+        subprocess.run(["xclip", "-selection", "clipboard"], input=full.encode(), check=False)
+        notify(2000, "✓ Dictated", full)
+    else:
+        notify(2000, "dictate", "Heard nothing")
+    log(f"session end: {len(typed)} phrases")
+    PID_FILE.unlink(missing_ok=True)
+    FINISHING_FILE.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    command = sys.argv[1] if len(sys.argv) > 1 else "toggle"
+    if command == "_session":
+        session()
+    else:
+        control(command)

@@ -58,6 +58,12 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Card photos live in hq-secret; build_dashboard.sh copies them in here. Flutter
+  # doesn't recurse, so each subfolder needs its own line.
+  assets:
+    - assets/
+    - assets/xmas-2025/
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
