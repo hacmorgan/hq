@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:ui_web' as ui_web;
+
+import 'package:web/web.dart' as web;
 
 /// The API runs on the same machine that served this page, so the dashboard works
 /// from whichever laptop and network it's hosted on without a rebuild.
@@ -878,6 +882,21 @@ class _CardPhotoCarouselState extends State<CardPhotoCarousel> {
         duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
   }
 
+  /// Opens the photos full screen at the current one, and on closing leaves the
+  /// carousel on whichever photo the viewer was showing.
+  Future<void> _openViewer() async {
+    final page = await showDialog<int>(
+      context: context,
+      barrierColor: Colors.black,
+      builder: (context) => PhotoViewer(
+        images: widget.images,
+        initialPage: _page,
+        fallback: widget.fallback,
+      ),
+    );
+    if (page != null && page != _page && mounted) _controller.jumpToPage(page);
+  }
+
   Widget _arrow(IconData icon, int target) {
     return Material(
       color: Colors.black38,
@@ -909,11 +928,17 @@ class _CardPhotoCarouselState extends State<CardPhotoCarousel> {
                   onPageChanged: (page) => setState(() => _page = page),
                   children: [
                     for (final image in widget.images)
-                      Image.asset(
-                        image,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) =>
-                            Center(child: widget.fallback),
+                      MouseRegion(
+                        cursor: SystemMouseCursors.zoomIn,
+                        child: GestureDetector(
+                          onTap: _openViewer,
+                          child: Image.asset(
+                            image,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Center(child: widget.fallback),
+                          ),
+                        ),
                       ),
                   ],
                 ),
@@ -921,6 +946,19 @@ class _CardPhotoCarouselState extends State<CardPhotoCarousel> {
                   Positioned(left: 4, child: _arrow(Icons.chevron_left, _page - 1)),
                 if (_page < last)
                   Positioned(right: 4, child: _arrow(Icons.chevron_right, _page + 1)),
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: Material(
+                    color: Colors.black38,
+                    shape: const CircleBorder(),
+                    child: IconButton(
+                      icon: const Icon(Icons.fullscreen, color: Colors.white),
+                      tooltip: 'Full screen',
+                      onPressed: _openViewer,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -945,6 +983,206 @@ class _CardPhotoCarouselState extends State<CardPhotoCarousel> {
           ),
           const SizedBox(height: 6),
         ],
+      ),
+    );
+  }
+}
+
+/// Card photos filling the screen: pinch, scroll or double-tap to zoom, drag to pan,
+/// and swipe or use the arrows to move between them. Flutter paints images onto a
+/// canvas, so the browser's own "save image" menu can't see them; the buttons open
+/// or download the photo file itself. Pops with the page it was showing.
+class PhotoViewer extends StatefulWidget {
+  const PhotoViewer({
+    super.key,
+    required this.images,
+    required this.fallback,
+    this.initialPage = 0,
+  });
+
+  final List<String> images;
+  final Widget fallback;
+  final int initialPage;
+
+  @override
+  State<PhotoViewer> createState() => _PhotoViewerState();
+}
+
+class _PhotoViewerState extends State<PhotoViewer> {
+  static const _doubleTapScale = 2.5;
+
+  late final _controller = PageController(initialPage: widget.initialPage);
+  late final _zooms = [
+    for (final _ in widget.images) TransformationController(),
+  ];
+  late int _page = widget.initialPage;
+  Offset _doubleTapAt = Offset.zero;
+  bool _wasZoomed = false;
+
+  /// Swiping between photos is off while zoomed in, so a drag pans the photo instead
+  bool get _zoomed => _zooms[_page].value.getMaxScaleOnAxis() > 1.01;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final zoom in _zooms) {
+      zoom.addListener(_onZoomChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    for (final zoom in _zooms) {
+      zoom.dispose();
+    }
+    super.dispose();
+  }
+
+  void _onZoomChanged() {
+    if (_zoomed != _wasZoomed) setState(() => _wasZoomed = _zoomed);
+  }
+
+  void _goTo(int page) {
+    if (page < 0 || page >= widget.images.length) return;
+    _controller.animateToPage(page,
+        duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+  }
+
+  void _toggleZoom() {
+    final zoom = _zooms[_page];
+    if (_zoomed) {
+      zoom.value = Matrix4.identity();
+    } else {
+      // Scale about the tapped point, so it stays under the finger
+      final p = _doubleTapAt;
+      zoom.value = Matrix4.identity()
+        ..translate(-p.dx * (_doubleTapScale - 1), -p.dy * (_doubleTapScale - 1))
+        ..scale(_doubleTapScale);
+    }
+  }
+
+  String get _url => ui_web.assetManager.getAssetUrl(widget.images[_page]);
+
+  void _openInNewTab() => web.window.open(_url, '_blank');
+
+  void _download() {
+    final link = web.HTMLAnchorElement()
+      ..href = _url
+      ..download = widget.images[_page].split('/').last;
+    web.document.body!.append(link);
+    link.click();
+    link.remove();
+  }
+
+  Widget _button(IconData icon, String tooltip, VoidCallback onPressed) {
+    return Material(
+      color: Colors.black54,
+      shape: const CircleBorder(),
+      child: IconButton(
+        icon: Icon(icon, color: Colors.white),
+        tooltip: tooltip,
+        onPressed: onPressed,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final last = widget.images.length - 1;
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _goTo(_page - 1),
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () => _goTo(_page + 1),
+      },
+      child: Focus(
+        autofocus: true,
+        child: Dialog.fullscreen(
+          backgroundColor: Colors.black,
+          child: Stack(
+            children: [
+              PageView(
+                controller: _controller,
+                physics: _wasZoomed ? const NeverScrollableScrollPhysics() : null,
+                onPageChanged: (page) {
+                  // Leave the photo we're moving away from unzoomed for next time
+                  _zooms[_page].value = Matrix4.identity();
+                  setState(() => _page = page);
+                },
+                children: [
+                  for (var i = 0; i <= last; i++)
+                    GestureDetector(
+                      onDoubleTapDown: (details) =>
+                          _doubleTapAt = details.localPosition,
+                      onDoubleTap: _toggleZoom,
+                      child: InteractiveViewer(
+                        transformationController: _zooms[i],
+                        maxScale: 6,
+                        child: SizedBox.expand(
+                          child: Image.asset(
+                            widget.images[i],
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Center(child: widget.fallback),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              if (_page > 0 && !_wasZoomed)
+                Positioned(
+                  left: 8,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: _button(Icons.chevron_left, 'Previous', () => _goTo(_page - 1)),
+                  ),
+                ),
+              if (_page < last && !_wasZoomed)
+                Positioned(
+                  right: 8,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: _button(Icons.chevron_right, 'Next', () => _goTo(_page + 1)),
+                  ),
+                ),
+              Positioned(
+                top: 8,
+                right: 8,
+                child: SafeArea(
+                  child: Row(
+                    children: [
+                      if (_wasZoomed) ...[
+                        _button(Icons.zoom_out_map, 'Reset zoom', _toggleZoom),
+                        const SizedBox(width: 8),
+                      ],
+                      _button(Icons.open_in_new, 'Open in new tab', _openInNewTab),
+                      const SizedBox(width: 8),
+                      _button(Icons.download, 'Save', _download),
+                      const SizedBox(width: 8),
+                      _button(Icons.close, 'Close',
+                          () => Navigator.of(context).pop(_page)),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: 16,
+                left: 0,
+                right: 0,
+                child: SafeArea(
+                  child: Text(
+                    '${_page + 1} / ${widget.images.length}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white70),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
