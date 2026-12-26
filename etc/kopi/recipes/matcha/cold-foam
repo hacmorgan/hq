@@ -1,0 +1,40 @@
+yield: 2-4 drinks
+components:
+  - name: foam
+    ingredients:
+      - item: heavy/thickened cream
+        mass: 120
+        basis: true
+        note: cold
+      - item: milk
+        mass: 60
+        note: cold. whole, 2%, or barista oat milk
+      - item: matcha
+        mass: 4
+        qty: 2
+        unit: tsp
+        note: sifted, level tsp
+      - item: strawberry mix
+        mass: 60
+        note: boiled down bag of frozen strawberries
+      - item: water
+        mass: 30
+        note: for whisking the matcha paste first
+      - item: fine salt
+        mass: 0.6
+        note: a generous pinch
+    steps:
+      - whisk the matcha with the water until completely lump-free
+      - add the matcha paste, cream, milk, strawberry mix, and salt to a large, tall chilled jug or cup
+      - froth cold for 30-45 seconds until glossy and pourable
+  - name: drink
+    ingredients:
+      - item: vanilla or simple syrup
+        mass: 30
+        note: or 16-20g caster/white sugar
+      - coconut water
+      - ice
+    steps:
+      - syrup in the bottom of the glass
+      - ice and coconut water over it
+      - layer the foam on top
