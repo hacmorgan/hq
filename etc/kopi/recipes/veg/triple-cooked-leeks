@@ -1,0 +1,76 @@
+name: triple cooked leeks
+source: https://youtube.com/shorts/Ju_rVBCBVZo
+yield: serves 3
+uses:
+  - mayo
+notes: |
+  Fallow. "You have to cook leeks like you hate them." Charred, confited in their own smoked
+  oil, then charred again.
+
+  The video gives no amounts — everything with a number here is filled in. The oil wants to
+  cover the leek whites in whatever dish you confit them in, so size the dish to the leeks
+  and top up the oil if needed.
+
+  The infusion is 24 hrs, so the greens get charred the day before.
+
+  Why it works. The oil extracts savoury, roasted, and smoky fat-soluble compounds, leaving
+  behind water-soluble bitterness. Confiting rather than simmering retains the water content
+  and distributes it evenly, so the leeks go super creamy and fall apart with minimal
+  resistance.
+ingredients:
+  - item: leeks
+    qty: 3
+    unit: ea
+    basis: true
+components:
+  - name: smoked leek oil (the day before)
+    ingredients:
+      - item: neutral oil
+        mass: 500
+        note: enough to cover the whites later
+    steps:
+      - cut off the root, then separate the white part from the green part
+      - set the white parts aside for later (fridge, wrapped)
+      - char the green parts on a grill until blackened, or in a dry cast iron pan
+      - drop the blackened leaves into the neutral oil while the leeks are still hot
+      - leave to infuse for 24 hours
+  - name: confit
+    steps:
+      - strain out the burnt leeks
+      - pour the smoked leek oil over the leek stems in a snug dish, keeping back ~160g for the mayo
+      - cover with tin foil and into the oven at 140°C for 3 hours
+      - done when translucent and completely soft
+      - remove from the oil and char the outside for that final hit of flavour — grill, or a hot cast iron pan
+  - name: leek mayo
+    ingredients:
+      - item: egg yolk
+        mass: 16
+        qty: 1
+        unit: ea
+      - item: dijon mustard
+        mass: 5
+      - item: lemon juice
+        mass: 10
+      - item: salt
+        mass: 2
+      - item: smoked leek oil
+        mass: 160
+        note: from the infusion, before the confit
+    steps:
+      - yolk, dijon and salt in a tall jug, immersion blender down on the yolk
+      - stream in the leek oil slowly until it takes, then the lemon juice
+  - name: crispy shallots
+    ingredients:
+      - item: shallots
+        qty: 2
+        unit: ea
+        note: thinly sliced into rings
+      - item: neutral oil
+        note: for frying
+      - item: salt
+    steps:
+      - shallots into cold oil, bring up over medium heat, stirring, until golden — ~10-15 mins
+      - lift out onto paper towel as soon as they're golden, they keep darkening. salt
+  - name: to serve
+    steps:
+      - top the leeks with the leek mayo and sprinkle over the crispy shallots

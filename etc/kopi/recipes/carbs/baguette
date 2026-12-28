@@ -1,0 +1,239 @@
+notes: |
+  Two baguettes at opposite ends of the scale. Banh mi is high volume, cottony crumb and a
+  thin, shattering crust — mixed hard, proofed full, baked short, with bread improver.
+  Fromartz's French tradition is wet dough, folds, a long cold rest and sourdough flavour —
+  open chewy crumb and a thicker, darker crust, and nothing but flour, water, salt, yeast
+  and starter.
+variants:
+  - name: banh mi (the default)
+    yield: 8 rolls, ~108g dough each, ~25cm long — Aussie bakery size. or 10 × ~87g for smaller street-style rolls
+    notes: |
+      Untested as of 2026-12-29. First draft — a light, thin, shattering crust over a cottony,
+      very open crumb. Not a French baguette: banh mi wants more volume and a thinner crust, so
+      it's mixed harder, proofed fuller and baked shorter.
+
+      Where the crust comes from. A thin crackly crust is a crust that got stretched thin by a
+      big oven spring and then set fast. So: lots of steam for the first 10 mins (keeps the skin
+      soft while the roll expands), then dry heat to set and colour it, and pull it at deep
+      golden, not brown. A thick hard crust is what you get from no steam or a long bake.
+
+      Where the crumb comes from. Full gluten development (windowpane) so the cell walls can
+      stretch thin, a little sugar and oil to tenderise, bread improver for extra volume and
+      softness, and a full proof. The poolish is for flavour and extensibility — it's
+      the overnight step that makes this worth the effort.
+
+      Flour. 500g is the total. 150g goes into the poolish tonight, the rest into the dough
+      tomorrow. Bread flour, ~12-13% protein.
+
+      Bread improver. What Vietnamese bakeries rely on for that volume. It's a blend of carrier
+      flour, enzymes, usually an emulsifier, and ascorbic acid (vitamin C). The ascorbic acid
+      strengthens the gluten so it holds more gas; the enzymes and emulsifier add volume and a
+      softer, finer crumb, and help the crust stay thin. Use a standalone improver at the packet
+      rate, not the yeast-plus-improver sachets — their ratio fixes the yeast amount.
+
+      Ascorbic acid alone instead. Pure powder from a pharmacy, health food shop or homebrew
+      shop — ascorbic acid, not sodium ascorbate or a buffered or chewable tablet. 100mg per
+      500g flour (a fifth of a crushed 500mg tablet). Home recipes range from a pinch up to a
+      whole 500mg tablet per batch; too much makes the dough tight and hard to shape. Strength
+      and volume, but none of the softening the improver's other parts bring. Don't use both
+      — the improver already has ascorbic acid in it.
+
+      Sourdough. Optional, for flavour: 40g of starter straight from the fridge, unfed, mixed in
+      with the dough. It's there for tang and depth, not lift — the yeast does that, so it
+      doesn't need to be active. Take 20g off the dough flour and 20g off the dough water to
+      keep the hydration. Keep it under ~10% of the flour; more acid weakens the gluten and the
+      crumb gets less fluffy.
+
+      Steam without a steam oven. Two things together: mist the rolls heavily right before they
+      go in, and pour boiling water into a preheated tray on the oven floor as you close the
+      door. Use conventional (non-fan) for the steam phase if the ovens allow it — the fan
+      vents the steam. Upturning a deep tin over the rolls traps their own steam and is the
+      most reliable home method, but only if it covers a whole tray — a gastronorm pan that fits
+      2-3 rolls would leave the rest steaming differently. Use it as the water tray instead: a
+      deep steel pan holds more boiling water and steams longer than a shallow tray. Two ovens
+      means one tray of 4 in each, baked at the same time, each with its own steam setup.
+
+      Keeping. Best within a few hours. Re-crisp at 180°C for 4-5 mins. Freeze the same day if
+      keeping longer, then re-crisp from frozen at 180°C for ~8 mins.
+    ingredients:
+      - item: bread flour
+        mass: 500
+        basis: true
+        note: total — split between poolish and dough below
+    components:
+      - name: poolish (the night before)
+        ingredients:
+          - item: bread flour
+            mass: 150
+            note: from the total
+          - item: water
+            mass: 150
+            note: room temp
+          - item: instant yeast
+            mass: 0.15
+            note: too little to weigh — dissolve 1g in 100g water and use 15g of that water as part of the 150g
+        steps:
+          - mix flour, water and yeast to a smooth batter, no dry bits
+          - cover and leave at room temp 12-14 hrs if it's ~20°C
+          - kitchen warmer than ~24°C overnight — 2 hrs at room temp, then fridge, then out 1 hr before mixing
+          - ready when domed, full of bubbles and just starting to wrinkle or sink in the middle. smells sweet-boozy
+      - name: dough
+        ingredients:
+          - item: bread flour
+            mass: 350
+            note: the rest of the total
+          - item: water
+            mass: 180
+            note: cool, ~15-20°C in summer — the long mix heats the dough. hold back 15g and add only if it feels stiff. 66% hydration overall
+          - item: instant yeast
+            mass: 4
+            qty: 1.25
+            unit: tsp
+          - item: sugar
+            mass: 15
+          - item: bread improver
+            note: packet rate for 500g flour — check the label. or 0.1g ascorbic acid, see notes
+          - item: sourdough starter
+            mass: 40
+            optional: true
+            note: straight from the fridge, for flavour — take 20g off the flour and water above. see notes
+          - item: salt
+            mass: 10
+            note: fine
+          - item: neutral oil
+            mass: 10
+            qty: 2
+            unit: tsp
+        steps:
+          - poolish, water, flour, yeast, sugar, bread improver (and starter, if using) into the kitchenaid bowl
+          - dough hook speed 1 for 2 mins until no dry flour, then rest covered 20 mins
+          - add salt, speed 2 for 6-8 mins until smooth and clearing the sides
+          - add the oil a teaspoon at a time, letting each disappear, then speed 2 another 3-5 mins
+          - step: windowpane test — stretch a piece thin enough to see light through without tearing
+            substeps:
+              - tears — another 2 mins and test again. this one needs the full windowpane, it's what makes the crumb light
+              - dough should finish around 24-26°C. warmer and it races, so use cooler water next time
+          - round into a ball, into a lightly oiled bowl or straight-sided container, covered
+          - bulk at room temp ~1 hr until roughly doubled
+      - name: shaping
+        steps:
+          - turn out onto a lightly floured bench and divide into 8 (~108g)
+          - pre-shape each into a loose log, seam down, cover, rest 15-20 mins
+          - flatten a log into a rectangle with your palm, popping only the biggest bubbles
+          - fold the top third down and press the seam with the heel of your hand, then fold down again and seal tight — you want surface tension
+          - roll under your palms from the centre outward to ~25cm, pressing harder at the ends for pointed tips and a fat middle
+          - 4 per tray, seam down on baking paper, well spaced — they nearly triple
+      - name: proof
+        steps:
+          - cover with a large upturned storage box or similar — humid, and nothing touching them (see burger-buns notes)
+          - proof 60-90 mins at warm room temp until ~2.5x, light and jiggly. poke test — springs back slowly, leaving a slight dent
+          - fuller than a French baguette — the extra proof is part of the fluffy crumb. but over-proofed rolls collapse at scoring
+          - start the oven preheat about 45 mins in
+      - name: bake
+        steps:
+          - each oven — shelf in the middle with a heavy tray upturned on it (or a stone or steel), an empty deep metal tray or gastronorm pan on the bottom for the water, 250°C for 45 mins
+          - boil the kettle
+          - score each roll with one long slash nearly end to end, blade almost flat at ~30°, ~5mm deep. a razor blade or very sharp knife, one confident stroke
+          - mist the rolls heavily with water
+          - slide them on their paper onto the hot upturned tray, pour ~250ml boiling water into the bottom tray, shut the door fast
+          - drop to 230°C, conventional (non-fan) if you can. 10 mins without opening
+          - remove the water tray, vent the steam out the door
+          - fan 210°C (or 220°C conventional) another 8-10 mins until deep golden all over, not brown. the fan dries and colours the crust evenly; it's 10°C lower because fan bakes hotter
+          - oven off, door propped ajar, 3 mins to dry the crust
+          - cool on a rack, uncovered, at least 30 mins. the crust crackles as it cools — that's the sound you want
+  - name: french tradition, sourdough (fromartz)
+    yield: 4 baguettes, ~280g dough each, ~36cm long
+    notes: |
+      Samuel Fromartz's traditional baguette, from
+      https://www.chewswise.com/chews/baguette-traditional-fromartz-recipe — he notes the
+      recipe was modified after first publication, and the newer version in In Search of the
+      Perfect Loaf kneads differently.
+
+      The other end of the scale from banh mi: wet, slack dough (~72% hydration overall), no
+      improver, developed by folds rather than a long mix, then a 12-24 hr fridge rest. Gives
+      an open, irregular, chewy crumb and a thicker, darker crust. Baked to dark brown.
+
+      Starter from the fridge. The instant yeast does most of the lifting here, so the
+      starter is mostly for flavour and doesn't need to be at its peak — but feed it once or
+      twice first until it roughly doubles within 6-8 hrs after a feed.
+
+      Flour. He uses US all-purpose flour (King Arthur, ~11.7% protein), and says King Arthur
+      bread flour is easier for beginners. Aussie plain flour is weaker than US all-purpose,
+      so bread flour is the closer match here.
+    components:
+      - name: starter build (7-10 hrs before mixing)
+        ingredients:
+          - item: ripe starter
+            mass: 25
+          - item: flour
+            mass: 50
+          - item: water
+            mass: 50
+        steps:
+          - mix and leave covered 7-10 hrs
+          - use 90g, refresh the rest
+      - name: day 1 — mix, knead, fold, fridge
+        ingredients:
+          - item: all-purpose flour
+            mass: 590
+            basis: true
+            note: or bread flour — see notes
+          - item: whole wheat flour
+            mass: 10
+          - item: water
+            mass: 420
+          - item: starter
+            mass: 90
+            note: 100% hydration, from the build
+          - item: instant yeast
+            mass: 6
+            qty: 2
+            unit: tsp
+            note: 1 tsp in summer
+          - item: sea salt
+            mass: 13
+          - item: water
+            mass: 5
+            qty: 1
+            unit: tsp
+            note: extra, with the salt
+          - item: olive oil
+            note: to grease the bowl, plus 2 tsp for the final bin
+          - item: cornmeal or semolina
+            note: to dust the board
+        steps:
+          - starter and yeast in a bowl, add the water and break up the starter
+          - add both flours, mix a couple of mins. it'll be heavy and shaggy
+          - make a pool in the top, add the salt with the 1 tsp water, rest 10-15 mins covered with plastic
+          - optional — oil your palm and lightly oil the counter. don't flour it
+          - onto the counter, stretch and fold with your fingertips until the salt is in, then knead 3 mins
+          - into a clean bowl or bin, covered, rest 20 mins
+          - stretch to ~2.5cm thick, fold top and bottom into thirds like a letter, then left and right. rest 20 mins covered
+          - fold again, rest 20 mins covered
+          - fold a third and final time
+          - clean the bin, oil it with 2 tsp olive oil, dough back in, covered, fridge 12-24 hrs
+      - name: day 2 — divide, shape, proof
+        steps:
+          - baking stone in the middle of the oven, a thick rimmed tray or cast iron pan on the lower shelf, preheat to 245°C
+          - oil a ~50 x 50cm patch of counter with a light film of oil
+          - cut the dough in half and put one half back in the fridge
+          - cut the other half into two ~250-280g pieces
+          - gently stretch each into a 13 x 18cm rectangle, long edge facing you, keeping the bubbles intact
+          - cover with a light towel, rest 5 mins
+          - cut baking paper to fit the stone and dust it with flour. roll up 3 tea towels tightly (or flour a couche)
+          - fold top and bottom edges to the middle and seal the seam with your thumb, then fold top to bottom and seal again — a log ~4-5cm thick
+          - roll and stretch to ~36cm, or the length of your stone. uneven is fine
+          - seam down on the paper ~15cm apart, a rolled towel under the paper between the loaves and one along each outer edge to hold their shape (or a couche with loose pleats)
+          - cover with a light towel and proof 45 mins - 1 hr
+      - name: bake
+        steps:
+          - boil ~160ml (2/3 cup) water
+          - remove the towels and move the paper with the loaves onto a floured upside-down tray or board
+          - dust the tops very lightly with flour, straighten the loaves with a bench scraper
+          - score four lengthwise cuts ~6mm deep with a razor, one swift slash each at ~20°
+          - slide the paper onto the hot stone and shut the door
+          - open the door, carefully pour the boiling water onto the hot pan, shut the door fast
+          - bake 18-20 mins without opening
+          - they should be dark brown and crusty. pale — 1-2 mins more
+          - cool on a rack 20 mins. best within 6 hrs
+          - the other half — shape now, or hold it in the fridge up to 24 hrs and bake the next day
