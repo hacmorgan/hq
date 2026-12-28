@@ -1,0 +1,26 @@
+yield: per 100g milk
+uses:
+  - guylian-milkshake
+notes: |
+  From somage packet.
+ingredients:
+  - item: milk
+    mass: 100
+    basis: true
+  - item: chai mix
+    mass: 10
+variants:
+  - name: hot (the default)
+    ingredients:
+      - item: honey
+        mass: 2
+    steps:
+      - mix while cold then steam until 65°C
+  - name: iced
+    ingredients:
+      - item: honey
+        mass: 2.5
+    steps:
+      - same ratios (except 2.5g honey)
+      - steam 150g of 400g total milk
+      - cold milk and ice cream per milkshake recipe

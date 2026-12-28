@@ -65,6 +65,7 @@ variants:
             unit: g
             note: 0.75 cup, add olive oil if low fat (previously 180, but so much flour had to be added that we trying 150)
           - item: plain flour
+            basis: true
             qty: 165
             unit: g
             note: no leavening — gozleme is meant to stay flat

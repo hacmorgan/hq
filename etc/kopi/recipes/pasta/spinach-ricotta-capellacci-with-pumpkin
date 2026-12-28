@@ -1,0 +1,35 @@
+yield: serves 2
+uses:
+  - fresh-pasta
+ingredients:
+  - item: flour
+    mass: 300
+    note: for the fresh pasta
+  - item: spinach/silverbeet
+  - item: ricotta
+    note: 1/2 packet
+  - item: garlic
+    note: grated
+  - salt
+  - lemon zest
+  - lemon juice
+  - item: sage leaves
+    qty: 10
+    unit: ea
+    note: about
+  - item: butter
+    mass: 80
+  - item: pumpkin
+    note: cubed and roasted
+  - item: pine nuts
+    note: toasted
+steps:
+  - make fresh pasta from 300g flour
+  - roll at setting #2 on pasta maker
+  - wilt spinach/silverbeet in microwave, squeeze out water
+  - mix with 1/2 packet ricotta, grated garlic, salt, lemon zest, lemon juice
+  - cut pasta into squares, fold into triangles (with filling)
+  - join acute angle corners overlapping to form cappellacci
+  - add about 10 sage leaves to 80g foaming butter, cook to nut brown
+  - toss cooked cappellacci in butter
+  - serve with roasted pumpkin cubes and toasted pine nuts

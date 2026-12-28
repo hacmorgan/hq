@@ -32,9 +32,10 @@ components:
   - name: instructions
     steps:
       - Whisk eggs with salt (1% of egg by weight), then sieve
-      - Get pan to a stable 130°C
+      - Get pan to a stable 130°C, set to low power (1/4 flames) once it gets there
       - butter into pan, should be bubbling
       - pour egg mix onto butter
+      - If using stainless pan, take off heat and start stirring immediately
       - stir with spatula to mix up curds until 90% cooked/in curd form
       - flatten 
       - add cheese & pepper perpendicular to pan handle
