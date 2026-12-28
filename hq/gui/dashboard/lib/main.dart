@@ -8,6 +8,8 @@ import 'dart:ui_web' as ui_web;
 
 import 'package:web/web.dart' as web;
 
+import 'recipe_model.dart';
+
 /// The API runs on the same machine that served this page, so the dashboard works
 /// from whichever laptop and network it's hosted on without a rebuild.
 final String apiBase = 'http://${Uri.base.host}:10498';
@@ -45,6 +47,7 @@ class _MyHomePageState extends State<MyHomePage> {
   List<String> recipes = [];
   List<Map<String, dynamic>> recipeIndex = [];
   int _selectedIndex = 0;
+  late final RecipeSelection _selection = RecipeSelection(load: _loadRecipe);
   static const TextStyle optionStyle =
       TextStyle(fontSize: 30, fontWeight: FontWeight.bold);
 
@@ -54,6 +57,7 @@ class _MyHomePageState extends State<MyHomePage> {
       index: recipeIndex,
       fallbackPaths: recipes,
       onOpen: _fetchRecipeDetails,
+      selection: _selection,
     ),
     // Relationship counter page
     Scaffold(
@@ -97,6 +101,12 @@ class _MyHomePageState extends State<MyHomePage> {
     fetchRecipeIndex();
   }
 
+  @override
+  void dispose() {
+    _selection.dispose();
+    super.dispose();
+  }
+
   Future<void> fetchRecipes() async {
     final response = await http.get(Uri.parse('$apiBase/recipes'), headers: {
         'Content-Type': 'application/json',
@@ -131,7 +141,7 @@ class _MyHomePageState extends State<MyHomePage> {
     }
   }
 
-  Future<void> _fetchRecipeDetails(String recipeId) async {
+  Future<LoadedRecipe?> _loadRecipe(String recipeId) async {
     try {
       String denestedRecipeId = recipeId.replaceAll("/", "..");
       final response =
@@ -145,52 +155,78 @@ class _MyHomePageState extends State<MyHomePage> {
       final recipe = data["recipe"];
       final String raw = (data["raw"] ?? data["recipe"] ?? "").toString();
       final String title = (data["name"] ?? recipeId).toString();
-
-      if (!mounted) return;
-
       if (recipe is Map<String, dynamic>) {
-        // Structured, scalable view
-        showDialog(
-          context: context,
-          builder: (context) => RecipeDetailDialog(
+        return LoadedRecipe(
             title: (recipe["name"] ?? title).toString(),
             recipe: recipe,
-            onEdit: () {
-              Navigator.pop(context);
-              _showRecipeEditDialog(recipeId, raw);
-            },
-          ),
-        );
-      } else {
-        // Fallback: YAML didn't parse into a mapping — show the raw text
-        showDialog(
-          context: context,
-          builder: (context) {
-            return AlertDialog(
-              title: Text(title),
-              content: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.6,
-                ),
-                child: SingleChildScrollView(child: Text(raw)),
-              ),
-              actions: [
-                TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      _showRecipeEditDialog(recipeId, raw);
-                    },
-                    child: const Text("edit")),
-                TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text("close")),
-              ],
-            );
-          },
-        );
+            raw: raw);
       }
+      return LoadedRecipe(title: title, recipe: null, raw: raw);
     } catch (e) {
       print('Error fetching recipe details: $e');
+      return null;
+    }
+  }
+
+  Future<void> _fetchRecipeDetails(String recipeId) async {
+    final loaded = await _loadRecipe(recipeId);
+    if (loaded == null || !mounted) return;
+    if (_selection.contains(recipeId)) _selection.remember(recipeId, loaded);
+    final recipe = loaded.recipe;
+    final raw = loaded.raw;
+
+    if (recipe != null) {
+      // Structured, scalable view
+      var editing = false;
+      showDialog(
+        context: context,
+        builder: (context) => RecipeDetailDialog(
+          title: loaded.title,
+          recipe: recipe,
+          settings: _selection.settings[recipeId],
+          onSettingsChanged: (s) => _selection.setSettings(recipeId, s),
+          selected: _selection.contains(recipeId),
+          onSelectedChanged: (_) => _selection.toggle(recipeId, loaded),
+          onEdit: () {
+            editing = true;
+            Navigator.pop(context);
+            _showRecipeEditDialog(recipeId, raw);
+          },
+        ),
+      ).then((_) {
+        // The variant and scale are kept through the editor and for selected
+        // recipes; anything else opens as written next time.
+        if (!editing && !_selection.contains(recipeId)) {
+          _selection.settings.remove(recipeId);
+        }
+      });
+    } else {
+      // Fallback: YAML didn't parse into a mapping — show the raw text
+      showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            title: Text(loaded.title),
+            content: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.6,
+              ),
+              child: SingleChildScrollView(child: Text(raw)),
+            ),
+            actions: [
+              TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _showRecipeEditDialog(recipeId, raw);
+                  },
+                  child: const Text("edit")),
+              TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text("close")),
+            ],
+          );
+        },
+      );
     }
   }
 
@@ -795,56 +831,6 @@ class _MyHomePageState extends State<MyHomePage> {
 // Recipe rendering + scaling
 // ---------------------------------------------------------------------------
 
-/// Format a (possibly scaled) numeric amount for display: adaptive precision,
-/// trailing zeros stripped. e.g. 0.15, 2.5, 22.5, 1800.
-String _fmtNum(num value) {
-  final double v = value.toDouble();
-  final double abs = v.abs();
-  String s;
-  if (abs >= 100) {
-    s = v.toStringAsFixed(0);
-  } else if (abs >= 1) {
-    s = v.toStringAsFixed(1);
-  } else {
-    s = v.toStringAsFixed(2);
-  }
-  if (s.contains('.')) {
-    s = s.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
-  }
-  return s;
-}
-
-/// Find the single ingredient flagged `basis: true` in `scopes`, searching each
-/// scope's top-level ingredients first, then its components' ingredients.
-///
-/// Scopes are searched in order, so passing the selected variant ahead of the
-/// recipe lets a variant override the recipe-wide basis with its own.
-Map? _findBasis(List<Map> scopes) {
-  Map? scan(dynamic list) {
-    if (list is List) {
-      for (final ing in list) {
-        if (ing is Map && ing['basis'] == true) return ing;
-      }
-    }
-    return null;
-  }
-
-  for (final scope in scopes) {
-    final top = scan(scope['ingredients']);
-    if (top != null) return top;
-    final comps = scope['components'];
-    if (comps is List) {
-      for (final c in comps) {
-        if (c is Map) {
-          final found = scan(c['ingredients']);
-          if (found != null) return found;
-        }
-      }
-    }
-  }
-  return null;
-}
-
 /// One display block of a `notes:` string: either a reflowed prose paragraph or
 /// a chunk the author laid out by hand, kept verbatim.
 /// Photos for a card, one at a time: swipe, or click the arrows or dots to move
@@ -1294,43 +1280,103 @@ List<_NotesBlock> _reflowNotes(String notes) {
 bool _looksLikeListItem(String line) =>
     RegExp(r'^\s*([-*•]|\(?[A-Za-z0-9]{1,2}[.)])\s').hasMatch(line);
 
-/// The reference amount of the basis ingredient (mass preferred, else qty).
-double? _basisReference(Map? basis) {
-  if (basis == null) return null;
-  if (basis['mass'] is num) return (basis['mass'] as num).toDouble();
-  if (basis['qty'] is num) return (basis['qty'] as num).toDouble();
-  return null;
+/// Copy `text` to the clipboard, or show it to copy by hand when the browser
+/// won't let us.
+Future<bool> _copyText(BuildContext context, String text) async {
+  try {
+    await Clipboard.setData(ClipboardData(text: text));
+    return true;
+  } catch (_) {
+    if (!context.mounted) return false;
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Couldn't copy — select it here"),
+        content: SingleChildScrollView(child: SelectableText(text)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('close')),
+        ],
+      ),
+    );
+    return false;
+  }
 }
 
-/// The unit to label the basis input with ('g' for masses, else the qty unit).
-String _basisUnit(Map basis) {
-  if (basis['mass'] is num) return 'g';
-  final u = (basis['unit'] ?? '').toString();
-  return u == 'ea' ? '' : u;
+/// The ▾ in an amount box, picking which ingredient the amount is of.
+Widget _scaleByMenu(ScaledRecipe scaled, ValueChanged<String> onSelected) =>
+    PopupMenuButton<String>(
+      tooltip: 'scale by…',
+      icon: const Icon(Icons.arrow_drop_down),
+      initialValue: scaled.option?.key,
+      onSelected: onSelected,
+      itemBuilder: (context) => [
+        for (final o in scaled.options)
+          PopupMenuItem(value: o.key, child: Text(scaled.labelOf(o))),
+      ],
+    );
+
+/// The amount box for scaling a recipe: what it's scaled by, how much of that
+/// you have, and the resulting scale.
+class _ScaleField extends StatelessWidget {
+  const _ScaleField({
+    required this.scaled,
+    required this.controller,
+    required this.onChanged,
+  });
+
+  final ScaledRecipe scaled;
+  final TextEditingController controller;
+  final ValueChanged<ScaledRecipe> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: TextField(
+            controller: controller,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: scaled.labelOf(scaled.option!),
+              isDense: true,
+              border: const OutlineInputBorder(),
+              suffixIcon: scaled.options.length > 1
+                  ? _scaleByMenu(
+                      scaled, (key) => onChanged(scaled.withOption(key)))
+                  : null,
+            ),
+            onChanged: (text) => onChanged(scaled.withAmount(text)),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Text('×${fmtNum(scaled.scale)}',
+            style: const TextStyle(fontWeight: FontWeight.bold)),
+        IconButton(
+          icon: const Icon(Icons.refresh, size: 20),
+          tooltip: 'reset to original',
+          onPressed: () => onChanged(scaled.reset()),
+        ),
+      ],
+    );
+  }
 }
 
-/// Human-readable, scaled amount string for one ingredient, e.g.
-/// "500g", "1 tbsp", "20g (1 tbsp)", "3", "2 parts".
-String _ingredientAmount(Map ing, double scale) {
-  String? massStr;
-  String? qtyStr;
-  if (ing['mass'] is num) {
-    massStr = '${_fmtNum((ing['mass'] as num) * scale)}g';
-  }
-  if (ing['qty'] is num) {
-    final String q = _fmtNum((ing['qty'] as num) * scale);
-    final String unit = (ing['unit'] ?? '').toString();
-    if (unit.isEmpty || unit == 'ea') {
-      qtyStr = q;
-    } else if (unit == 'part') {
-      qtyStr = '$q ${q == '1' ? 'part' : 'parts'}';
-    } else {
-      qtyStr = '$q $unit';
-    }
-  }
-  if (massStr != null && qtyStr != null) return '$massStr ($qtyStr)';
-  return massStr ?? qtyStr ?? '';
-}
+/// A small grey `T-3h20` before a step that says when it starts.
+InlineSpan _tMinusChip(int tMinus) => WidgetSpan(
+      alignment: PlaceholderAlignment.middle,
+      child: Container(
+        margin: const EdgeInsets.only(right: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+        decoration: BoxDecoration(
+          color: Colors.grey[200],
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(formatTMinus(tMinus),
+            style: const TextStyle(fontSize: 11, color: Colors.black54)),
+      ),
+    );
 
 /// A scrollable, structured recipe view with an optional scaling control.
 class RecipeDetailDialog extends StatefulWidget {
@@ -1339,82 +1385,70 @@ class RecipeDetailDialog extends StatefulWidget {
     required this.title,
     required this.recipe,
     required this.onEdit,
+    this.settings,
+    this.onSettingsChanged,
+    this.selected = false,
+    this.onSelectedChanged,
   });
 
   final String title;
   final Map<String, dynamic> recipe;
   final VoidCallback onEdit;
 
+  /// The variant and scale to open with (e.g. what was set before going into
+  /// the editor), and where to report them as they change.
+  final RecipeSettings? settings;
+  final ValueChanged<RecipeSettings>? onSettingsChanged;
+
+  /// Whether the recipe is in the recipes page's selection. The toggle is only
+  /// offered when [onSelectedChanged] is given.
+  final bool selected;
+  final ValueChanged<bool>? onSelectedChanged;
+
   @override
   State<RecipeDetailDialog> createState() => _RecipeDetailDialogState();
 }
 
 class _RecipeDetailDialogState extends State<RecipeDetailDialog> {
-  Map? _basis;
-  double? _reference;
-  late final TextEditingController _basisController;
-  double _scale = 1.0;
-  int _variantIndex = 0;
+  late ScaledRecipe _scaled;
+  late final TextEditingController _amountController;
+  late bool _selected = widget.selected;
+  bool _copied = false;
+  Timer? _copiedTimer;
 
-  /// The recipe's `variants:` entries, or empty when it has none.
-  List<Map> get _variants {
-    final v = widget.recipe['variants'];
-    return v is List ? v.whereType<Map>().toList() : const <Map>[];
-  }
-
-  Map? get _selectedVariant {
-    final vs = _variants;
-    return vs.isEmpty ? null : vs[_variantIndex.clamp(0, vs.length - 1)];
-  }
+  double get _scale => _scaled.scale;
 
   /// Whether the components list says where the variant body goes, via a
   /// `- variants: here` entry standing in for it. Without one the variants come
   /// first, straight after the scaling control.
   bool get _hasVariantMarker {
     final comps = widget.recipe['components'];
-    return comps is List &&
-        comps.any((c) => c is Map && c['variants'] != null && c['name'] == null);
+    return comps is List && comps.any(isVariantMarker);
   }
 
   @override
   void initState() {
     super.initState();
-    _basis = _findBasis(_basisScopes);
-    _reference = _basisReference(_basis);
-    _basisController = TextEditingController(
-      text: _reference != null ? _fmtNum(_reference!) : '',
-    );
-  }
-
-  /// Scopes to look for the basis ingredient in, selected variant first so a
-  /// variant that scales off its own ingredient wins over the recipe's.
-  List<Map> get _basisScopes {
-    final variant = _selectedVariant;
-    return [if (variant != null) variant, widget.recipe];
+    _scaled = ScaledRecipe(
+        widget.recipe, widget.settings ?? const RecipeSettings());
+    _amountController = TextEditingController(text: _scaled.amount);
   }
 
   @override
   void dispose() {
-    _basisController.dispose();
+    _amountController.dispose();
+    _copiedTimer?.cancel();
     super.dispose();
   }
 
-  void _onBasisChanged(String text) {
-    final entered = double.tryParse(text.trim());
+  void _update(ScaledRecipe next) {
     setState(() {
-      if (entered != null && _reference != null && _reference! > 0) {
-        _scale = entered / _reference!;
-      } else {
-        _scale = 1.0;
+      _scaled = next;
+      if (_amountController.text != next.amount) {
+        _amountController.text = next.amount;
       }
     });
-  }
-
-  void _resetScale() {
-    setState(() {
-      _scale = 1.0;
-      if (_reference != null) _basisController.text = _fmtNum(_reference!);
-    });
+    widget.onSettingsChanged?.call(next.settings);
   }
 
   /// Switch variants, keeping the amount you typed rather than the scale.
@@ -1423,28 +1457,22 @@ class _RecipeDetailDialogState extends State<RecipeDetailDialog> {
   /// the amount in the box is how much of the thing you actually have, which
   /// doesn't change just because you picked a different method — so re-derive
   /// the scale from it against the new reference.
-  void _selectVariant(int index) {
-    setState(() {
-      _variantIndex = index;
-      final entered = double.tryParse(_basisController.text.trim());
-      _basis = _findBasis(_basisScopes);
-      _reference = _basisReference(_basis);
-      if (_reference == null || _reference! <= 0) {
-        _basisController.text = '';
-        _scale = 1.0;
-      } else if (entered != null) {
-        _scale = entered / _reference!;
-      } else {
-        _basisController.text = _fmtNum(_reference!);
-        _scale = 1.0;
-      }
+  void _selectVariant(int index) => _update(_scaled.withVariant(index));
+
+  Future<void> _copyIngredients() async {
+    final ok = await _copyText(context, ingredientLines([_scaled]).join('\n'));
+    if (!ok || !mounted) return;
+    setState(() => _copied = true);
+    _copiedTimer?.cancel();
+    _copiedTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _copied = false);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final recipe = widget.recipe;
-    final variants = _variants;
+    final variants = _scaled.variants;
     final children = <Widget>[];
 
     final yieldText = recipe['yield']?.toString();
@@ -1470,39 +1498,17 @@ class _RecipeDetailDialogState extends State<RecipeDetailDialog> {
       ));
     }
 
-    // Scaling control (only when a basis ingredient exists).
-    if (_basis != null && _reference != null) {
-      final unit = _basisUnit(_basis!);
-      final item = (_basis!['item'] ?? 'basis').toString();
+    // Scaling control, by the basis or any other ingredient with an amount.
+    if (_scaled.option != null) {
       children.add(Card(
         color: Colors.blue[50],
         elevation: 0,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _basisController,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(
-                    labelText: '$item${unit.isNotEmpty ? ' ($unit)' : ''}',
-                    isDense: true,
-                    border: const OutlineInputBorder(),
-                  ),
-                  onChanged: _onBasisChanged,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text('×${_fmtNum(_scale)}',
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
-              IconButton(
-                icon: const Icon(Icons.refresh, size: 20),
-                tooltip: 'reset to original',
-                onPressed: _resetScale,
-              ),
-            ],
+          child: _ScaleField(
+            scaled: _scaled,
+            controller: _amountController,
+            onChanged: _update,
           ),
         ),
       ));
@@ -1510,7 +1516,7 @@ class _RecipeDetailDialogState extends State<RecipeDetailDialog> {
     }
 
     final variantBody =
-        variants.isEmpty ? const <Widget>[] : _variantWidgets(_selectedVariant!);
+        variants.isEmpty ? const <Widget>[] : _variantWidgets(_scaled.variant!);
 
     if (!_hasVariantMarker) children.addAll(variantBody);
 
@@ -1566,6 +1572,23 @@ class _RecipeDetailDialogState extends State<RecipeDetailDialog> {
         ),
       ),
       actions: [
+        IconButton(
+          icon: Icon(_copied ? Icons.check : Icons.content_copy),
+          tooltip: 'copy ingredient list',
+          onPressed: _copyIngredients,
+        ),
+        if (widget.onSelectedChanged != null)
+          IconButton(
+            icon: Icon(
+                _selected ? Icons.playlist_add_check : Icons.playlist_add),
+            color: _selected ? Colors.indigo : null,
+            tooltip: _selected ? 'remove from selection' : 'add to selection',
+            onPressed: () {
+              setState(() => _selected = !_selected);
+              widget.onSelectedChanged!(_selected);
+              widget.onSettingsChanged?.call(_scaled.settings);
+            },
+          ),
         TextButton(onPressed: widget.onEdit, child: const Text('edit')),
         TextButton(
             onPressed: () => Navigator.pop(context),
@@ -1585,19 +1608,14 @@ class _RecipeDetailDialogState extends State<RecipeDetailDialog> {
             separatorBuilder: (_, __) => const SizedBox(width: 6),
             itemBuilder: (context, i) => Center(
               child: ChoiceChip(
-                label: Text(_variantName(variants[i], i)),
-                selected: i == _variantIndex,
+                label: Text(variantName(variants[i], i)),
+                selected: i == _scaled.variantIndex,
                 onSelected: (_) => _selectVariant(i),
               ),
             ),
           ),
         ),
       );
-
-  String _variantName(Map variant, int index) {
-    final name = (variant['name'] ?? '').toString().trim();
-    return name.isEmpty ? 'variant ${index + 1}' : name;
-  }
 
   /// The selected variant's own body, headed by its name so it's clear which
   /// part of the page the chips above just swapped out.
@@ -1607,7 +1625,7 @@ class _RecipeDetailDialogState extends State<RecipeDetailDialog> {
       Padding(
         padding: const EdgeInsets.only(bottom: 2),
         child: Text(
-          _variantName(variant, _variantIndex),
+          variantName(variant, _scaled.variantIndex),
           style: const TextStyle(
               fontWeight: FontWeight.bold, fontSize: 17, color: Colors.indigo),
         ),
@@ -1798,11 +1816,11 @@ class _RecipeDetailDialogState extends State<RecipeDetailDialog> {
     }
     if (ing is! Map) return const SizedBox.shrink();
 
-    final amount = _ingredientAmount(ing, _scale);
+    final amount = ingredientAmount(ing, _scale);
     final item = (ing['item'] ?? '').toString();
     final note = ing['note']?.toString();
     final optional = ing['optional'] == true;
-    final isBasis = ing['basis'] == true;
+    final scalesBy = identical(ing, _scaled.option?.ingredient);
 
     final spans = <InlineSpan>[];
     if (amount.isNotEmpty) {
@@ -1825,7 +1843,7 @@ class _RecipeDetailDialogState extends State<RecipeDetailDialog> {
             const TextStyle(color: Colors.black54, fontStyle: FontStyle.italic),
       ));
     }
-    if (isBasis) {
+    if (scalesBy) {
       spans.add(const TextSpan(
         text: '  ⚖',
         style: TextStyle(color: Colors.blue),
@@ -1840,7 +1858,11 @@ class _RecipeDetailDialogState extends State<RecipeDetailDialog> {
       if (s is String) {
         widgets.add(_bullet(TextSpan(text: s)));
       } else if (s is Map) {
-        widgets.add(_bullet(TextSpan(text: (s['step'] ?? '').toString())));
+        final t = stepTMinus(s);
+        widgets.add(_bullet(TextSpan(children: [
+          if (t != null) _tMinusChip(t),
+          TextSpan(text: (s['step'] ?? '').toString()),
+        ])));
         final subs = s['substeps'];
         if (subs is List) {
           for (final sub in subs) {
@@ -1958,6 +1980,482 @@ class _RecipeEditDialogState extends State<RecipeEditDialog> {
 }
 
 // ---------------------------------------------------------------------------
+// Selecting several recipes: one ingredient list and one timeline for a meal
+// ---------------------------------------------------------------------------
+
+/// A fetched recipe: its title, its parsed YAML (null when it didn't parse
+/// into a mapping), and the raw text for the editor.
+class LoadedRecipe {
+  const LoadedRecipe(
+      {required this.title, required this.recipe, required this.raw});
+
+  final String title;
+  final Map<String, dynamic>? recipe;
+  final String raw;
+}
+
+/// The recipes picked on the recipes page (a dinner's worth, say), and the
+/// variant and scale of each recipe being viewed. Lives above the pages so it
+/// survives switching between them.
+class RecipeSelection extends ChangeNotifier {
+  RecipeSelection({required this.load});
+
+  final Future<LoadedRecipe?> Function(String path) load;
+  final List<String> paths = [];
+  final Map<String, RecipeSettings> settings = {};
+  final Map<String, LoadedRecipe> loaded = {};
+
+  bool contains(String path) => paths.contains(path);
+
+  void toggle(String path, [LoadedRecipe? known]) {
+    if (paths.remove(path)) {
+      settings.remove(path);
+    } else {
+      paths.add(path);
+      if (known != null) {
+        loaded[path] = known;
+      } else {
+        _fetch(path);
+      }
+    }
+    notifyListeners();
+  }
+
+  void clear() {
+    for (final p in paths) {
+      settings.remove(p);
+    }
+    paths.clear();
+    notifyListeners();
+  }
+
+  void setSettings(String path, RecipeSettings s) {
+    settings[path] = s;
+    notifyListeners();
+  }
+
+  void remember(String path, LoadedRecipe r) {
+    loaded[path] = r;
+    notifyListeners();
+  }
+
+  /// Re-fetch every selected recipe, in case it's been edited since.
+  Future<void> refresh() => Future.wait([for (final p in paths) _fetch(p)]);
+
+  Future<void> _fetch(String path) async {
+    final r = await load(path);
+    if (r != null && contains(path)) remember(path, r);
+  }
+
+  String titleOf(String path) =>
+      loaded[path]?.recipe?['name']?.toString() ??
+      path.split('/').last.replaceAll('-', ' ');
+
+  ScaledRecipe? scaledOf(String path) {
+    final r = loaded[path]?.recipe;
+    return r == null
+        ? null
+        : ScaledRecipe(r, settings[path] ?? const RecipeSettings());
+  }
+}
+
+Color _selectionColor(int i) => _kCategoryPalette[i % _kCategoryPalette.length];
+
+/// The selected recipes together: how each is scaled, one ingredient list for
+/// all of them, and all their steps on one timeline.
+class RecipeSelectionDialog extends StatefulWidget {
+  const RecipeSelectionDialog(
+      {super.key, required this.selection, required this.onOpen});
+
+  final RecipeSelection selection;
+  final void Function(String path) onOpen;
+
+  @override
+  State<RecipeSelectionDialog> createState() => _RecipeSelectionDialogState();
+}
+
+class _RecipeSelectionDialogState extends State<RecipeSelectionDialog> {
+  TimeOfDay? _serveAt;
+  bool _copied = false;
+  Timer? _copiedTimer;
+
+  RecipeSelection get _sel => widget.selection;
+
+  @override
+  void dispose() {
+    _copiedTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return ListenableBuilder(
+      listenable: _sel,
+      builder: (context, _) => DefaultTabController(
+        length: 3,
+        child: AlertDialog(
+          title: Text(_sel.paths.length == 1
+              ? '1 recipe'
+              : '${_sel.paths.length} recipes'),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          content: SizedBox(
+            width: min(media.size.width - 80, 1100.0),
+            height: media.size.height * 0.7,
+            child: Column(
+              children: [
+                const TabBar(
+                  labelPadding: EdgeInsets.symmetric(horizontal: 4),
+                  tabs: [
+                    Tab(text: 'Recipes'),
+                    Tab(text: 'Ingredients'),
+                    Tab(text: 'Timeline'),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: TabBarView(children: [
+                    _recipesTab(),
+                    _ingredientsTab(),
+                    _timelineTab(),
+                  ]),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('close')),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _recipesTab() {
+    if (_sel.paths.isEmpty) return const Center(child: Text('nothing selected'));
+    return ListView(
+      children: [
+        for (var i = 0; i < _sel.paths.length; i++)
+          _SelectedRecipeTile(
+            key: ValueKey(_sel.paths[i]),
+            selection: _sel,
+            path: _sel.paths[i],
+            color: _selectionColor(i),
+            onOpen: widget.onOpen,
+          ),
+      ],
+    );
+  }
+
+  List<ScaledRecipe> get _scaled =>
+      [for (final p in _sel.paths) _sel.scaledOf(p)]
+          .whereType<ScaledRecipe>()
+          .toList();
+
+  /// Selected recipes that aren't in the lists, because they haven't loaded or
+  /// didn't parse.
+  Widget? _missing() {
+    final missing = [
+      for (final p in _sel.paths)
+        if (_sel.scaledOf(p) == null) _sel.titleOf(p)
+    ];
+    if (missing.isEmpty) return null;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text('not included (loading or unreadable): ${missing.join(', ')}',
+          style: const TextStyle(fontSize: 12, color: Colors.black54)),
+    );
+  }
+
+  Widget _ingredientsTab() {
+    final lines = ingredientLines(_scaled);
+    final missing = _missing();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text('${lines.length} items',
+                  style: const TextStyle(color: Colors.black54)),
+            ),
+            FilledButton.tonalIcon(
+              icon: Icon(_copied ? Icons.check : Icons.content_copy, size: 18),
+              label: Text(_copied ? 'copied' : 'copy'),
+              onPressed: lines.isEmpty ? null : () => _copy(lines.join('\n')),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        if (missing != null) missing,
+        Expanded(
+          child: SingleChildScrollView(
+            child: SelectableText(lines.join('\n'),
+                style: const TextStyle(fontSize: 14, height: 1.4)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _copy(String text) async {
+    final ok = await _copyText(context, text);
+    if (!ok || !mounted) return;
+    setState(() => _copied = true);
+    _copiedTimer?.cancel();
+    _copiedTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _copied = false);
+    });
+  }
+
+  Future<void> _pickServeTime() async {
+    final t = await showTimePicker(
+      context: context,
+      initialTime: _serveAt ?? const TimeOfDay(hour: 19, minute: 0),
+    );
+    if (t != null && mounted) setState(() => _serveAt = t);
+  }
+
+  Widget _timelineTab() {
+    final paths = [
+      for (final p in _sel.paths)
+        if (_sel.scaledOf(p) != null) p
+    ];
+    final timeline =
+        buildTimeline([for (final p in paths) _sel.scaledOf(p)!.steps]);
+    final serveAt =
+        _serveAt == null ? null : _serveAt!.hour * 60 + _serveAt!.minute;
+    final missing = _missing();
+
+    Widget row(TimelineEntry e) {
+      final t = e.step.tMinus;
+      final i = _sel.paths.indexOf(paths[e.recipe]);
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 72,
+              child: t == null
+                  ? const SizedBox.shrink()
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(formatTMinus(t),
+                            style: const TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.bold)),
+                        if (serveAt != null)
+                          Text(clockAt(serveAt, t),
+                              style: const TextStyle(
+                                  fontSize: 12, color: Colors.black54)),
+                      ],
+                    ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text.rich(TextSpan(children: [
+                    WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: Container(
+                        margin: const EdgeInsets.only(right: 6),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 5, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: _selectionColor(i).withAlpha(70),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(_sel.titleOf(paths[e.recipe]),
+                            style: const TextStyle(fontSize: 11)),
+                      ),
+                    ),
+                    TextSpan(text: e.step.text),
+                  ])),
+                  for (final sub in e.step.substeps)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 16, top: 2),
+                      child: Text('•  $sub',
+                          style: const TextStyle(
+                              fontSize: 13, color: Colors.black87)),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            TextButton.icon(
+              icon: const Icon(Icons.schedule, size: 18),
+              label: Text(_serveAt == null
+                  ? 'set serving time'
+                  : 'serving at ${clockAt(serveAt!, 0)}'),
+              onPressed: _pickServeTime,
+            ),
+            if (_serveAt != null)
+              IconButton(
+                icon: const Icon(Icons.clear, size: 18),
+                tooltip: 'clear serving time',
+                onPressed: () => setState(() => _serveAt = null),
+              ),
+          ],
+        ),
+        if (missing != null) missing,
+        Expanded(
+          child: SelectionArea(
+            child: ListView(
+              children: [
+                ...timeline.timed.map(row),
+                if (timeline.untimed.isNotEmpty) ...[
+                  if (timeline.timed.isNotEmpty) const Divider(),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 4),
+                    child: Text('no timings yet',
+                        style: TextStyle(
+                            fontStyle: FontStyle.italic, color: Colors.black54)),
+                  ),
+                  ...timeline.untimed.map(row),
+                ],
+                if (timeline.timed.isEmpty && timeline.untimed.isEmpty)
+                  const Text('no steps'),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One selected recipe in the selection dialog, with its variant and scale.
+class _SelectedRecipeTile extends StatefulWidget {
+  const _SelectedRecipeTile({
+    super.key,
+    required this.selection,
+    required this.path,
+    required this.color,
+    required this.onOpen,
+  });
+
+  final RecipeSelection selection;
+  final String path;
+  final Color color;
+  final void Function(String path) onOpen;
+
+  @override
+  State<_SelectedRecipeTile> createState() => _SelectedRecipeTileState();
+}
+
+class _SelectedRecipeTileState extends State<_SelectedRecipeTile> {
+  final _amount = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_SelectedRecipeTile old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  /// Follow changes made elsewhere, e.g. in the recipe's own view. While
+  /// typing, the resolved amount is exactly what was typed, so this is a no-op.
+  void _sync() {
+    final scaled = widget.selection.scaledOf(widget.path);
+    if (scaled != null && _amount.text != scaled.amount) {
+      _amount.text = scaled.amount;
+    }
+  }
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  void _set(ScaledRecipe next) =>
+      widget.selection.setSettings(widget.path, next.settings);
+
+  @override
+  Widget build(BuildContext context) {
+    final sel = widget.selection;
+    final scaled = sel.scaledOf(widget.path);
+    final loaded = sel.loaded[widget.path];
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 4, 4, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration:
+                      BoxDecoration(color: widget.color, shape: BoxShape.circle),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(sel.titleOf(widget.path),
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.open_in_new, size: 20),
+                  tooltip: 'open recipe',
+                  onPressed: () => widget.onOpen(widget.path),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close, size: 20),
+                  tooltip: 'remove from selection',
+                  onPressed: () => sel.toggle(widget.path),
+                ),
+              ],
+            ),
+            if (scaled == null)
+              Text(loaded == null ? 'loading…' : "couldn't read this recipe",
+                  style: const TextStyle(color: Colors.black54)),
+            if (scaled != null && scaled.variants.length > 1)
+              DropdownButton<int>(
+                isExpanded: true,
+                isDense: true,
+                value: scaled.variantIndex,
+                items: [
+                  for (var i = 0; i < scaled.variants.length; i++)
+                    DropdownMenuItem(
+                      value: i,
+                      child: Text(variantName(scaled.variants[i], i),
+                          overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: (i) => _set(scaled.withVariant(i!)),
+              ),
+            if (scaled != null && scaled.option != null) ...[
+              const SizedBox(height: 8),
+              _ScaleField(scaled: scaled, controller: _amount, onChanged: _set),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Recipes browser: grouped/searchable list  <->  reference/ingredient graph
 // ---------------------------------------------------------------------------
 
@@ -1984,11 +2482,13 @@ class RecipesPage extends StatefulWidget {
     required this.index,
     required this.fallbackPaths,
     required this.onOpen,
+    required this.selection,
   });
 
   final List<Map<String, dynamic>> index;
   final List<String> fallbackPaths;
   final void Function(String path) onOpen;
+  final RecipeSelection selection;
 
   @override
   State<RecipesPage> createState() => _RecipesPageState();
@@ -1998,6 +2498,9 @@ class _RecipesPageState extends State<RecipesPage> {
   _RecipeView _view = _RecipeView.list;
   String _query = '';
   bool _scalableOnly = false;
+
+  /// Tapping a recipe ticks it rather than opening it.
+  bool _selecting = false;
   final Set<String> _expandedCats = {};
   final _searchController = TextEditingController();
 
@@ -2023,7 +2526,54 @@ class _RecipesPageState extends State<RecipesPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: widget.selection, builder: _build);
+
+  void _openSelection() {
+    widget.selection.refresh();
+    showDialog(
+      context: context,
+      builder: (context) => RecipeSelectionDialog(
+          selection: widget.selection, onOpen: widget.onOpen),
+    );
+  }
+
+  Widget _selectionBar() {
+    final sel = widget.selection;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      child: Material(
+        color: Colors.indigo[50],
+        borderRadius: BorderRadius.circular(8),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: _openSelection,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+            child: Row(
+              children: [
+                const Icon(Icons.restaurant, size: 20, color: Colors.indigo),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${sel.paths.length} selected · '
+                    '${sel.paths.map(sel.titleOf).join(', ')}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                TextButton(onPressed: sel.clear, child: const Text('clear')),
+                FilledButton.tonal(
+                    onPressed: _openSelection, child: const Text('open')),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _build(BuildContext context, Widget? _) {
     final entries = _entries;
     return Scaffold(
       appBar: AppBar(
@@ -2049,11 +2599,18 @@ class _RecipesPageState extends State<RecipesPage> {
           ),
         ],
       ),
-      body: entries.isEmpty
-          ? const Center(child: CircularProgressIndicator())
-          : (_view == _RecipeView.list
-              ? _buildList(entries)
-              : RecipeGraphView(index: entries, onOpen: widget.onOpen)),
+      body: Column(
+        children: [
+          if (widget.selection.paths.isNotEmpty) _selectionBar(),
+          Expanded(
+            child: entries.isEmpty
+                ? const Center(child: CircularProgressIndicator())
+                : (_view == _RecipeView.list
+                    ? _buildList(entries)
+                    : RecipeGraphView(index: entries, onOpen: widget.onOpen)),
+          ),
+        ],
+      ),
     );
   }
 
@@ -2115,6 +2672,13 @@ class _RecipesPageState extends State<RecipesPage> {
                 selected: _scalableOnly,
                 onSelected: (v) => setState(() => _scalableOnly = v),
               ),
+              const SizedBox(width: 8),
+              FilterChip(
+                label: const Text('select'),
+                tooltip: 'tick recipes to cook together',
+                selected: _selecting,
+                onSelected: (v) => setState(() => _selecting = v),
+              ),
               const Spacer(),
               Builder(builder: (context) {
                 final allExpanded =
@@ -2147,23 +2711,36 @@ class _RecipesPageState extends State<RecipesPage> {
                       _categoryHeader(c, byCat[c]!.length,
                           q.isNotEmpty || _expandedCats.contains(c)),
                       if (q.isNotEmpty || _expandedCats.contains(c))
-                        for (final r in byCat[c]!)
-                          ListTile(
-                            dense: true,
-                            contentPadding:
-                                const EdgeInsets.only(left: 32, right: 16),
-                            title: Text(_displayLabel(r)),
-                            trailing: r['hasBasis'] == true
-                                ? const Text('⚖',
-                                    style: TextStyle(color: Colors.blue))
-                                : null,
-                            onTap: () => widget.onOpen((r['path']).toString()),
-                          ),
+                        for (final r in byCat[c]!) _recipeTile(r),
                     ],
                   ],
                 ),
         ),
       ],
+    );
+  }
+
+  Widget _recipeTile(Map<String, dynamic> r) {
+    final path = (r['path']).toString();
+    final sel = widget.selection;
+    return ListTile(
+      dense: true,
+      contentPadding: EdgeInsets.only(left: _selecting ? 16 : 32, right: 16),
+      leading: _selecting
+          ? Checkbox(
+              value: sel.contains(path), onChanged: (_) => sel.toggle(path))
+          : null,
+      title: Text(_displayLabel(r)),
+      selected: sel.contains(path),
+      trailing: r['hasBasis'] == true
+          ? const Text('⚖', style: TextStyle(color: Colors.blue))
+          : null,
+      onTap: _selecting ? () => sel.toggle(path) : () => widget.onOpen(path),
+      // A long press starts selecting from that recipe.
+      onLongPress: () {
+        setState(() => _selecting = true);
+        sel.toggle(path);
+      },
     );
   }
 
