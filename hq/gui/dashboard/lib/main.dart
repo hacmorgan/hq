@@ -4,10 +4,8 @@ import 'package:http/http.dart' as http;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
-import 'dart:ui_web' as ui_web;
 
-import 'package:web/web.dart' as web;
-
+import 'browser.dart' as browser;
 import 'recipe_model.dart';
 
 /// The API runs on the same machine that served this page, so the dashboard works
@@ -1048,18 +1046,12 @@ class _PhotoViewerState extends State<PhotoViewer> {
     }
   }
 
-  String get _url => ui_web.assetManager.getAssetUrl(widget.images[_page]);
+  String get _url => browser.assetUrl(widget.images[_page]);
 
-  void _openInNewTab() => web.window.open(_url, '_blank');
+  void _openInNewTab() => browser.openInNewTab(_url);
 
-  void _download() {
-    final link = web.HTMLAnchorElement()
-      ..href = _url
-      ..download = widget.images[_page].split('/').last;
-    web.document.body!.append(link);
-    link.click();
-    link.remove();
-  }
+  void _download() =>
+      browser.download(_url, widget.images[_page].split('/').last);
 
   Widget _button(IconData icon, String tooltip, VoidCallback onPressed) {
     return Material(
