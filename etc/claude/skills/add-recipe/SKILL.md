@@ -1,6 +1,6 @@
 ---
 name: add-recipe
-description: Add a new recipe to ~/hq/etc/kopi/recipes. Activate when the user asks to add, write, or create a recipe.
+description: Add a new recipe to ~/hq/etc/kopi/recipes, or convert a hand-written one there into the YAML format. Activate when the user asks to add, write, or create a recipe, and whenever you meet a recipe file that isn't YAML (plain notes, bullet lists) — e.g. before committing recipes.
 ---
 
 # Adding a Recipe
@@ -66,6 +66,27 @@ sections.
 - List genuine sub-recipe dependencies under `uses` (by filename or path) — this draws the
   dashboard graph's edges, so keep them intentional
 
+## Hand-written recipes
+
+Hamish sometimes jots a recipe straight into the recipes tree as plain notes: a line or two
+of prose, then `- ` bullets. Those files don't parse as YAML (or parse as a bare string or
+list), so the dashboard can't show them. Whenever you find one — including when committing
+recipes, so check every recipe file you stage parses to a mapping — convert it in place,
+without being asked:
+
+- Same path and filename; just rewrite the contents.
+- Every amount becomes a structured ingredient, kept exactly as written (`1/2 packet` stays a
+  `note`, it isn't converted to grams). Things named only in the steps become bare-string
+  ingredients so they show up in shopping lists.
+- Keep his steps word for word, in order. Only fix outright typos.
+- Lead-in prose ("From X packet, per 100g milk") becomes `yield`, `notes` or a `basis`,
+  whichever it really is.
+- A second method in the notes ("iced recipe: same ratios but…") is a `variants` entry,
+  with the main method first as `(the default)`.
+- References to other recipes ("make fresh pasta", "per milkshake recipe") go in top-level
+  `uses` (not inside a variant).
+- Don't invent amounts, steps or `basis`.
+
 ## Steps
 
 1. Determine the correct section
@@ -73,4 +94,4 @@ sections.
 3. Read 2–3 existing recipes in or near that section for local style
 4. Choose a descriptive kebab-case filename
 5. Write the recipe file
-6. Check it parses: `python3 -c "import yaml; yaml.safe_load(open('<path>'))"`
+6. Check it parses to a mapping: `python3 -c "import yaml; assert isinstance(yaml.safe_load(open('<path>')), dict)"`
