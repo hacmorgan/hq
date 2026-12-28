@@ -47,7 +47,6 @@ linux
 macos
 android
 ios
-pubspec.lock
 windows
 
 # Card photos, copied in from hq-secret by build_dashboard.sh
