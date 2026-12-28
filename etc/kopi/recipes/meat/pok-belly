@@ -19,17 +19,28 @@ components:
         qty: 1
         unit: tsp
     steps:
-      - dry pork belly and leave out overnight in fridge, skin side up
-      - oven on to 140°C
-      - oil & season (salt + pep) flesh and skin, wrap flesh in foil - start skin side down - oil, salt, pep, rub in (incl. sides) - flip onto foil, wrap around sides to confit (skin side up) - rub on 1 tsp oil - evenly sprinkle salt
-      - low roast for 1.5 + 1 hrs - 1.5 hrs - take out, tighten confit foil - 1 hr
-      - oven up to 240°C
-      - level belly (using foil balls) so skin is flat
-      - blast crackling for 20-30 mins (until golden brown and crackled)
-      - rest 10 mins
+      - step: dry pork belly and leave out overnight in fridge, skin side up
+        t_minus: 930
+      - step: oven on to 140°C
+        t_minus: 225
+      - step: oil & season (salt + pep) flesh and skin, wrap flesh in foil - start skin side down - oil, salt, pep, rub in (incl. sides) - flip onto foil, wrap around sides to confit (skin side up) - rub on 1 tsp oil - evenly sprinkle salt
+        t_minus: 215
+      - step: low roast for 1.5 + 1 hrs - 1.5 hrs - take out, tighten confit foil - 1 hr
+        t_minus: 200
+      - step: oven up to 240°C
+        t_minus: 50
+      - step: level belly (using foil balls) so skin is flat
+        t_minus: 40
+      - step: blast crackling for 20-30 mins (until golden brown and crackled)
+        t_minus: 35
+      - step: rest 10 mins
+        t_minus: 10
   - name: fallow belly slices
     steps:
-      - blanch to soften skin
+      - step: blanch to soften skin
+        t_minus: 90
       - follow above recipe for seasoning
-      - bake for 30 mins at 210°C
-      - reduce temp to 180°C and bake for a further 25 mins
+      - step: bake for 30 mins at 210°C
+        t_minus: 55
+      - step: reduce temp to 180°C and bake for a further 25 mins
+        t_minus: 25

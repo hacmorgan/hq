@@ -18,10 +18,14 @@ components:
       - item: sesame oil
         optional: true
     steps:
-      - cut florets walnut-sized; peel stem with veg peeler, slice into 0.5cm rounds
-      - hot dry wok or pan, tiny oil — char in spots before adding any liquid
-      - add 1 tbsp water, lid on for 60-90 sec to steam through
-      - season with salt and small drizzle sesame oil
+      - step: cut florets walnut-sized; peel stem with veg peeler, slice into 0.5cm rounds
+        t_minus: 20
+      - step: hot dry wok or pan, tiny oil — char in spots before adding any liquid
+        t_minus: 8
+      - step: add 1 tbsp water, lid on for 60-90 sec to steam through
+        t_minus: 4
+      - step: season with salt and small drizzle sesame oil
+        t_minus: 2
   - name: apple relish
     ingredients:
       - item: apple
@@ -42,19 +46,24 @@ components:
         note: pinch, or few drops sesame oil instead
         optional: true
     steps:
-      - dice apple 5mm, skin on
-      - combine apple and spring onion greens with rice vinegar, ginger, salt, and chili flakes
-      - rest 10 mins — the acid lightly pickles and transforms it from diced to relish
+      - step: dice apple 5mm, skin on
+        t_minus: 25
+      - step: combine apple and spring onion greens with rice vinegar, ginger, salt, and chili flakes
+        t_minus: 15
+      - step: rest 10 mins — the acid lightly pickles and transforms it from diced to relish
+        t_minus: 10
   - name: spring onion whites
     ingredients:
       - item: spring onion whites
         note: from 2-3 spring onions
     steps:
-      - thin diagonal slices
+      - step: thin diagonal slices
+        t_minus: 12
       - 'optional: soak in cold water 5 mins to crisp and tame the bite, then drain and pat dry'
   - name: plating
     steps:
-      - place charred broccoli on the plate
+      - step: place charred broccoli on the plate
+        t_minus: 0
       - spoon apple relish over and around the pork specifically — it's doing a job on the fat, not the potatoes
       - scatter spring onion whites over everything at the end
 notes: |

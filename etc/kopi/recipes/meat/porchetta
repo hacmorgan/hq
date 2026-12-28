@@ -23,28 +23,38 @@ components:
       - item: olive oil
         note: to bind to a paste
     steps:
-      - toast the fennel seeds in a dry preheated pan until fragrant, then grind
+      - step: toast the fennel seeds in a dry preheated pan until fragrant, then grind
+        t_minus: 200
       - chop the rosemary and thyme
       - grate the garlic and lemon zest, chop them through the herbs
       - fennel, herbs, garlic and zest together, then the salt and a heavy hit of pepper
-      - bind with olive oil to a paste consistency
+      - step: bind with olive oil to a paste consistency
+        t_minus: 185
   - name: prep and roll
     ingredients:
       - item: fine salt
         note: for the skin, at the last moment
     steps:
-      - score the skin first, before butterflying — much easier to do on a flat unrolled piece
+      - step: score the skin first, before butterflying — much easier to do on a flat unrolled piece
+        t_minus: 175
       - butterfly the belly open to give the marinade more surface area to work on
-      - spread the marinade over the meat side only, keeping the skin clean
-      - roll up tight from one long edge
-      - tie with butcher's twine along the length; it comes off after cooking
-      - fine salt all over the skin so it has maximum opportunity to crisp
+      - step: spread the marinade over the meat side only, keeping the skin clean
+        t_minus: 160
+      - step: roll up tight from one long edge
+        t_minus: 155
+      - step: tie with butcher's twine along the length; it comes off after cooking
+        t_minus: 145
+      - step: fine salt all over the skin so it has maximum opportunity to crisp
+        t_minus: 135
       - cook straight away — no resting or marinating time in this version
   - name: cook
     steps:
-      - oven at 160°C, 1.5 hrs (set a timer for an hour and check)
-      - up to 220°C for a final 20 mins to blister the skin
-      - rest before slicing, then cut the twine off
+      - step: oven at 160°C, 1.5 hrs (set a timer for an hour and check)
+        t_minus: 130
+      - step: up to 220°C for a final 20 mins to blister the skin
+        t_minus: 40
+      - step: rest before slicing, then cut the twine off
+        t_minus: 20
   - name: serving
     steps:
       - warm potato salad — potatoes dressed with olive oil, salt and pepper

@@ -78,16 +78,23 @@ components:
         qty: 500
         unit: ml
     steps:
-      - make sauce (except water) in baking pan, then add water
+      - step: make sauce (except water) in baking pan, then add water
+        t_minus: 270
   - name: procedure (oven)
     steps:
-      - oven to 160°C
-      - coat ribs in rub
-      - coat ribs in sauce
-      - bake meat side down 3.5hr covered with lid or foil until meat pulls apart
+      - step: oven to 160°C
+        t_minus: 270
+      - step: coat ribs in rub
+        t_minus: 255
+      - step: coat ribs in sauce
+        t_minus: 245
+      - step: bake meat side down 3.5hr covered with lid or foil until meat pulls apart
+        t_minus: 240
       - baste intermittently
-      - spoon sauce over then separate meat and strain sauce
-      - finish over barbecue, basting regularly
+      - step: spoon sauce over then separate meat and strain sauce
+        t_minus: 30
+      - step: finish over barbecue, basting regularly
+        t_minus: 20
   - name: procedure (slow-cooker)
     notes: |
       Replace oven with slow cooker.

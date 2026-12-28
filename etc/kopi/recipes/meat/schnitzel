@@ -40,8 +40,10 @@ variants:
       - item: flour
         mass: 14
     steps:
-      - season flour, eggs (beaten), and panko
-      - coat chicken breast bits and fry at 160°C (with probe, 200°C if measuring base heat)
+      - step: season flour, eggs (beaten), and panko
+        t_minus: 25
+      - step: coat chicken breast bits and fry at 160°C (with probe, 200°C if measuring base heat)
+        t_minus: 10
   - name: duck
     ingredients:
       - item: duck breast
@@ -85,13 +87,20 @@ variants:
       - item: duck fat
         note: rendered from the skin, for some or all of the frying oil
     steps:
-      - take the skin off, trim silverskin, pull off the tenderloin (fry it separately)
-      - render the skin for crackling and keep the fat for frying
-      - pound gently between cling film with the flat side to an even ~1cm — not chicken-thin, or it cooks through before the crumb browns
-      - season just before crumbing, not ahead
-      - season flour, eggs (beaten), and panko, then coat
-      - chill crumbed cutlets 15-30 mins so the coating sets and the middle starts cold
-      - fry starting at 180°C, cooking at 160°C, ~1.5-2 mins a side. pull at 53-54°C internal for 56°C — thin cutlets carry over very little
+      - step: take the skin off, trim silverskin, pull off the tenderloin (fry it separately)
+        t_minus: 70
+      - step: render the skin for crackling and keep the fat for frying
+        t_minus: 65
+      - step: pound gently between cling film with the flat side to an even ~1cm — not chicken-thin, or it cooks through before the crumb browns
+        t_minus: 50
+      - step: season just before crumbing, not ahead
+        t_minus: 40
+      - step: season flour, eggs (beaten), and panko, then coat
+        t_minus: 35
+      - step: chill crumbed cutlets 15-30 mins so the coating sets and the middle starts cold
+        t_minus: 25
+      - step: fry starting at 180°C, cooking at 160°C, ~1.5-2 mins a side. pull at 53-54°C internal for 56°C — thin cutlets carry over very little
+        t_minus: 8
     notes: |
       Untested as of 2026-10-30. Duck breast is red meat and wants to be pink like
       5-spice-duck; cooked through it goes livery and tough. Everything here is about

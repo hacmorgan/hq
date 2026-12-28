@@ -50,10 +50,15 @@ components:
         unit: tbsp
   - name: procedure
     steps:
-      - oven to 160°C
-      - layer potatoes & onion in a tray, lamb on top
+      - step: oven to 160°C
+        t_minus: 330
+      - step: layer potatoes & onion in a tray, lamb on top
+        t_minus: 315
       - score the meat 1cm deep
       - rub glaze 1 over the lamb, pour stock around it
-      - cover with foil, bake 4-5 hours until tender
-      - up to 180°C, brush on glaze 2, baste potatoes with pan juices
-      - uncovered 20-30 mins until golden
+      - step: cover with foil, bake 4-5 hours until tender
+        t_minus: 300
+      - step: up to 180°C, brush on glaze 2, baste potatoes with pan juices
+        t_minus: 30
+      - step: uncovered 20-30 mins until golden
+        t_minus: 25

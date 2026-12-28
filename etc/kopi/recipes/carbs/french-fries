@@ -1,9 +1,17 @@
 steps:
-  - peel and chop into fries
-  - soak in water and rinse a few times until water runs clear
-  - boil in water with salt (lots) and baking soda (a little) until just tender (i.e. doesn't snap), about 5 mins
-  - pat dry
-  - freeze / chill
-  - blanch (in oil) at 140°C stirring constantly
-  - freeze/chill again
-  - fry at 190°C until done
+  - step: peel and chop into fries
+    t_minus: 150
+  - step: soak in water and rinse a few times until water runs clear
+    t_minus: 140
+  - step: boil in water with salt (lots) and baking soda (a little) until just tender (i.e. doesn't snap), about 5 mins
+    t_minus: 120
+  - step: pat dry
+    t_minus: 105
+  - step: freeze / chill
+    t_minus: 100
+  - step: blanch (in oil) at 140°C stirring constantly
+    t_minus: 60
+  - step: freeze/chill again
+    t_minus: 50
+  - step: fry at 190°C until done
+    t_minus: 10

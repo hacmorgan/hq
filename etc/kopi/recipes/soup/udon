@@ -23,13 +23,16 @@ components:
         mass: 1
         note: a sprinkle; alternatively 1 tsp bonito soup stock (katsuo dashi)
     steps:
-      - add niboshi, water, kombu and shitake to saucepan
+      - step: add niboshi, water, kombu and shitake to saucepan
+        t_minus: 45
       - bring to simmer
       - remove kombu when water starts to steam
       - add bonito flakes (if using bonito dashi)
       - turn off heat
-      - let stand for 20 mins
-      - strain
+      - step: let stand for 20 mins
+        t_minus: 30
+      - step: strain
+        t_minus: 10
   - name: dashi seasoning
     ingredients:
       - item: soy
@@ -47,7 +50,9 @@ components:
       - item: salt
         note: to taste
     steps:
-      - add dashi seasoning and adjust taste
+      - step: add dashi seasoning and adjust taste
+        t_minus: 5
   - name: finishing
     steps:
-      - add frozen udon cakes to simmering water until just separated
+      - step: add frozen udon cakes to simmering water until just separated
+        t_minus: 3

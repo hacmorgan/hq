@@ -1,7 +1,11 @@
 uses:
   - miso-marinade
 steps:
-  - create miso marinade (see that recipe)
-  - marinate fish for 2-3 days in the fridge
-  - brush/scrape excess marinade off (otherwise it won't caramelise nicely)
-  - cook for 5 mins per-side under the grill/broiler - rack 10cm from the element
+  - step: create miso marinade (see that recipe)
+    t_minus: 3630
+  - step: marinate fish for 2-3 days in the fridge
+    t_minus: 3600
+  - step: brush/scrape excess marinade off (otherwise it won't caramelise nicely)
+    t_minus: 15
+  - step: cook for 5 mins per-side under the grill/broiler - rack 10cm from the element
+    t_minus: 10

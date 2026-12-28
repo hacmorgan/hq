@@ -16,24 +16,34 @@ ingredients:
   - item: black pepper
     note: heavy, over the onion layer
 steps:
-  - peel and grate the potatoes — box grater normally, though a food processor's grating attachment works identically, since the outside caramelises over the cook and hides how it was cut
-  - squeeze out as much water as possible — bundle the grated potato in a clean tea towel and wring hard, or press it against the side of a sink using your body weight. expect to push out nearly a pint of water from a kilo. the drier the potato going in, the crisper and deeper-caramelised the result
+  - step: peel and grate the potatoes — box grater normally, though a food processor's grating attachment works identically, since the outside caramelises over the cook and hides how it was cut
+    t_minus: 90
+  - step: squeeze out as much water as possible — bundle the grated potato in a clean tea towel and wring hard, or press it against the side of a sink using your body weight. expect to push out nearly a pint of water from a kilo. the drier the potato going in, the crisper and deeper-caramelised the result
+    t_minus: 80
   - season the squeezed potato generously with salt and mix through
-  - if not already clarified, microwave a block of butter ~1 min, let it sit until the milk solids settle out, then use only the clear fat — the solids scorch into black flecks over the long slow cook otherwise
-  - heat a pan with a generous layer of clarified butter plus a splash of oil in the bottom
-  - pack a layer of potato in, focusing on building up the edges rather than the centre — the centre fills in on its own as you go
+  - step: if not already clarified, microwave a block of butter ~1 min, let it sit until the milk solids settle out, then use only the clear fat — the solids scorch into black flecks over the long slow cook otherwise
+    t_minus: 75
+  - step: heat a pan with a generous layer of clarified butter plus a splash of oil in the bottom
+    t_minus: 65
+  - step: pack a layer of potato in, focusing on building up the edges rather than the centre — the centre fills in on its own as you go
+    t_minus: 60
   - lay the sliced onion in the middle only, breaking it up gently — kept separate like this it steams soft and sweet rather than caramelising at a different rate to the potato around it
   - season the onion with a heavy hit of pepper and a little more salt
   - a touch more clarified butter directly over the onion, to help conduct heat through it
   - cap with more potato, mounding it into a dome to fully enclose the onion
-  - onto the heat — after 3-4 mins, use a thin flexible spatula (a fish slice) to tuck and round the edges in, compacting the rösti and rounding off its shape
+  - step: onto the heat — after 3-4 mins, use a thin flexible spatula (a fish slice) to tuck and round the edges in, compacting the rösti and rounding off its shape
+    t_minus: 55
   - keep adding butter around the edges as it cooks — you want to see fat bubbling visibly up the sides continuously. this is what browns the sides evenly; skip it and you get a browned top and bottom with pale, unbrowned sides
-  - after the first 8-10 mins on a firmer heat, drop to the lowest heat you have and let it cook through slowly — a full kilo-sized rösti can take up to 45 mins total. this slow cook is what gives the deep caramelised crust and a fully cooked starchy centre, unlike a hash brown's minute or so in the pan
-  - to flip — take the pan off the heat first (there's a lot of hot butter), turn the rösti over carefully, lower it back into the pan, then tuck and push the edges back into shape
+  - step: after the first 8-10 mins on a firmer heat, drop to the lowest heat you have and let it cook through slowly — a full kilo-sized rösti can take up to 45 mins total. this slow cook is what gives the deep caramelised crust and a fully cooked starchy centre, unlike a hash brown's minute or so in the pan
+    t_minus: 45
+  - step: to flip — take the pan off the heat first (there's a lot of hot butter), turn the rösti over carefully, lower it back into the pan, then tuck and push the edges back into shape
+    t_minus: 25
   - cook the second side the same way
-  - give both sides a final crisp-up over higher heat just before serving if needed
+  - step: give both sides a final crisp-up over higher heat just before serving if needed
+    t_minus: 5
   - lift out onto a wire rack, not a plate or tray — stops the bottom going soggy from trapped steam
-  - serve with fried eggs
+  - step: serve with fried eggs
+    t_minus: 0
 notes: |
   Traditional Swiss dish, and the whole appeal is that the ingredient list is this short —
   potato, butter, half an onion, most of which is already sitting in the cupboard.

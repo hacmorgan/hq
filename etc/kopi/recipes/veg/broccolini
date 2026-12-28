@@ -16,10 +16,13 @@ components:
       - item: salt
         mass: 1
     steps:
-      - grind up spices
-      - rub broccolini in dry rub
+      - step: grind up spices
+        t_minus: 25
+      - step: rub broccolini in dry rub
+        t_minus: 20
       - coat in olive oil
   - name: cooking
     steps:
-      - fry hot and fast, 165 for 10 mins
+      - step: fry hot and fast, 165 for 10 mins
+        t_minus: 10
       - optionally use schmulz to enhance flavour

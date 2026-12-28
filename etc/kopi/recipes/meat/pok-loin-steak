@@ -1,16 +1,24 @@
 uses:
   - crackling
 steps:
-  - cut 45mm steaks from pok loin roast (cut skin off to make into crackling)
-  - dry brine
-  - sear at 165°C to allow fat to render, with each surface getting a few turns
-  - once at 40°C internal, set pan to 130°C and add butter to cool down
+  - step: cut 45mm steaks from pok loin roast (cut skin off to make into crackling)
+    t_minus: 100
+  - step: dry brine
+    t_minus: 90
+  - step: sear at 165°C to allow fat to render, with each surface getting a few turns
+    t_minus: 25
+  - step: once at 40°C internal, set pan to 130°C and add butter to cool down
+    t_minus: 15
   - add rosemary and a little bit of thyme and baste a bit
-  - remove from heat at 48°C (cooked internal temp 56°C)
-  - remove pork to rest
+  - step: remove from heat at 48°C (cooked internal temp 56°C)
+    t_minus: 10
+  - step: remove pork to rest
+    t_minus: 10
   - let herbs infuse for a bit
   - remove herbs
-  - add finely chopped sage, black pepper, and half a can of apple cider
+  - step: add finely chopped sage, black pepper, and half a can of apple cider
+    t_minus: 8
   - reduce down a little
   - add stock cube (25g our frozen chicken stock)
-  - add wholegrain mustard and apple sauce to thicken and balance
+  - step: add wholegrain mustard and apple sauce to thicken and balance
+    t_minus: 2

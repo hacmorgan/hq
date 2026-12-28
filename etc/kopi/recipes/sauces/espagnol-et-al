@@ -17,12 +17,15 @@ components:
       - item: beef stock
         note: to cover
     steps:
-      - start with bacon in pan, render some fat
+      - step: start with bacon in pan, render some fat
+        t_minus: 50
       - add chopped onion and cook down slightly (not too brown) until most water gone
-      - add finely chopped carrot and celery
+      - step: add finely chopped carrot and celery
+        t_minus: 40
       - add 50g butter once mirepoix is softened
       - add flour (forms roux with butter) once butter is melted
-      - add beef stock and continue to cook down for like 15 mins
+      - step: add beef stock and continue to cook down for like 15 mins
+        t_minus: 25
   - name: à l'orange
     ingredients:
       - item: espagnol sauce
@@ -35,8 +38,10 @@ components:
         optional: true
         note: to taste
     steps:
-      - strain espagnol (max 1 big push through strainer, not too hard)
-      - add fresh squeezed orange juice
+      - step: strain espagnol (max 1 big push through strainer, not too hard)
+        t_minus: 10
+      - step: add fresh squeezed orange juice
+        t_minus: 5
       - season with salt and vinegar to taste
       - cook duck mostly on crown at 150°C
 notes: |

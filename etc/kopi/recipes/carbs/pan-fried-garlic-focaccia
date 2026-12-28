@@ -33,25 +33,32 @@ components:
         qty: 4
         unit: tbsp
     steps:
-      - in a large bowl, mix the lukewarm water and yeast and let sit for 5 mins until lightly foamy
-      - add the flour and salt and mix until no dry flour remains
+      - step: in a large bowl, mix the lukewarm water and yeast and let sit for 5 mins until lightly foamy
+        t_minus: 1050
+      - step: add the flour and salt and mix until no dry flour remains
+        t_minus: 1035
       - add the olive oil and mix until incorporated; the dough should be soft and slightly sticky
   - name: first rise
     steps:
-      - transfer the dough to a lightly oiled bowl, cover, and refrigerate 8-24 hrs until doubled in size and bubbly
+      - step: transfer the dough to a lightly oiled bowl, cover, and refrigerate 8-24 hrs until doubled in size and bubbly
+        t_minus: 1020
       - alternatively, let rise at room temperature for 3-4 hrs
   - name: shape
     steps:
-      - divide the dough into two equal portions and gently shape each into loose rounds without kneading
+      - step: divide the dough into two equal portions and gently shape each into loose rounds without kneading
+        t_minus: 60
   - name: pan-fry
     ingredients:
       - item: extra-virgin olive oil
         note: for the pan, a generous amount
     steps:
-      - heat two pans over medium-low heat and add a generous amount of olive oil
-      - once the oil is hot and shimmering, carefully place the dough into the pans
+      - step: heat two pans over medium-low heat and add a generous amount of olive oil
+        t_minus: 30
+      - step: once the oil is hot and shimmering, carefully place the dough into the pans
+        t_minus: 20
       - cover and cook 6-8 mins until the bottom is golden and crisp
-      - flip carefully, add more olive oil if needed, cover again, and cook 5-7 mins until cooked through
+      - step: flip carefully, add more olive oil if needed, cover again, and cook 5-7 mins until cooked through
+        t_minus: 12
   - name: garlic butter topping
     ingredients:
       - item: olive oil
@@ -78,7 +85,10 @@ components:
       - item: chili flakes
         optional: true
     steps:
-      - add the garlic cloves and olive oil to a small saucepan
+      - step: add the garlic cloves and olive oil to a small saucepan
+        t_minus: 45
       - cook over very low heat for 20-25 mins until the garlic is soft and lightly golden
-      - mash the garlic with a small amount of the oil and mix with vegan butter until smooth
-      - stir in vegan parmesan, parsley, salt, pepper, and chili flakes
+      - step: mash the garlic with a small amount of the oil and mix with vegan butter until smooth
+        t_minus: 15
+      - step: stir in vegan parmesan, parsley, salt, pepper, and chili flakes
+        t_minus: 10

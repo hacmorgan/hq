@@ -9,5 +9,7 @@ ingredients:
     mass: 5
     note: previously 30 but seems too much
 steps:
-  - steam cauliflower for 10 mins
-  - add to blender with yoghurt and lemon juice
+  - step: steam cauliflower for 10 mins
+    t_minus: 20
+  - step: add to blender with yoghurt and lemon juice
+    t_minus: 5

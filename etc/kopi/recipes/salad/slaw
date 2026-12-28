@@ -25,10 +25,14 @@ components:
         mass: 10
         note: for pre-salting, mostly rinses away
     steps:
-      - shred cabbage 2-3mm — thinner goes limp, thicker won't take dressing
-      - toss cabbage with the salt in a colander, sit 30-45 mins over the sink
-      - rinse briefly, then squeeze hard in a tea towel until it stops giving water
-      - combine with carrot and spring onion
+      - step: shred cabbage 2-3mm — thinner goes limp, thicker won't take dressing
+        t_minus: 90
+      - step: toss cabbage with the salt in a colander, sit 30-45 mins over the sink
+        t_minus: 80
+      - step: rinse briefly, then squeeze hard in a tea towel until it stops giving water
+        t_minus: 40
+      - step: combine with carrot and spring onion
+        t_minus: 30
   - name: dressing
     ingredients:
       - item: mayo
@@ -51,10 +55,12 @@ components:
       - item: salt
         note: to taste, after dressing — the cabbage is already seasoned
     steps:
-      - whisk everything together, taste, adjust vinegar until it's sharper than seems right
+      - step: whisk everything together, taste, adjust vinegar until it's sharper than seems right
+        t_minus: 25
   - name: assembly
     steps:
-      - dress no more than 30 mins before serving
+      - step: dress no more than 30 mins before serving
+        t_minus: 15
       - start with two thirds of the dressing, add the rest only if it looks dry
       - taste for salt and vinegar just before it goes on the sandwich
 notes: |

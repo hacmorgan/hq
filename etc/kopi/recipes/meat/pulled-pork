@@ -93,8 +93,10 @@ components:
         optional: true
         note: the 2g held back from the mop — add by drops, tasting
     steps:
-      - whisk everything cold until sugar and salt dissolve — no cooking needed
-      - rest at least 30 mins for the chili to bloom
+      - step: whisk everything cold until sugar and salt dissolve — no cooking needed
+        t_minus: 60
+      - step: rest at least 30 mins for the chili to bloom
+        t_minus: 45
   # the selected variant renders here, between the shared parts
   - variants: here
   - name: holding (if it's done early)
@@ -136,35 +138,51 @@ components:
       zone twice, so it's only worth it past about four hours.
   - name: assembly
     steps:
-      - thick slices of sourdough, toasted hard — it has to hold up to wet pork
+      - step: thick slices of sourdough, toasted hard — it has to hold up to wet pork
+        t_minus: 10
       - butter the toast while hot
-      - pile on pork, pickles over the pork, slaw over the top so it doesn't steam
+      - step: pile on pork, pickles over the pork, slaw over the top so it doesn't steam
+        t_minus: 0
       - open-faced, or top slice on for a proper sandwich
 variants:
   - name: shoulder — oven (the default)
     steps:
-      - pat dry, apply rub, refrigerate uncovered overnight (4 hrs minimum)
-      - out of fridge 1 hr before cooking
-      - oven to 115-120°C fan-forced, or 135°C conventional — fan is the better cook, see notes
-      - wire rack over a drip tray; leave the tray dry for maximum bark, or fill it with water as insurance against a dry exterior
-      - fat cap up, uncovered, until core hits 70-75°C and the bark is set and dark (3-4 hrs)
+      - step: pat dry, apply rub, refrigerate uncovered overnight (4 hrs minimum)
+        t_minus: 1305
+      - step: out of fridge 1 hr before cooking
+        t_minus: 585
+      - step: oven to 115-120°C fan-forced, or 135°C conventional — fan is the better cook, see notes
+        t_minus: 555
+      - step: wire rack over a drip tray; leave the tray dry for maximum bark, or fill it with water as insurance against a dry exterior
+        t_minus: 530
+      - step: fat cap up, uncovered, until core hits 70-75°C and the bark is set and dark (3-4 hrs)
+        t_minus: 525
       - spray with mop every hour once the surface looks dry
-      - wrap tight in foil (or butcher paper) with a splash of mop inside
+      - step: wrap tight in foil (or butcher paper) with a splash of mop inside
+        t_minus: 315
       - double layer, seams folded up on top, foil tight against the meat with minimal airspace, parcel sat in a tray in case it weeps
       - 'leave-in probe: bring the cable out through the top seam and crimp the foil around it — liquid pools at the bottom, so a top exit only loses steam'
       - don't pull the probe to make wrapping easier — every hole is a leak path, and re-siting it blind risks landing in a fat seam that lies about the core temp
       - keep the tray drippings, but taste them first — see notes
       - deglaze the still-warm tray with a splash of apple juice or stock, scrape the fond in
-      - back in until core reaches 96°C and a skewer slides in with no resistance (another 3-4 hrs)
-      - rest wrapped 1 hr — this is not optional, it reabsorbs the juices
-      - unwrap over a bowl, keep the rendered juices
-      - pull with two forks or claws, discarding hard fat and gristle
-      - toss the pulled meat with the reserved juices first, then finishing sauce to taste
+      - step: back in until core reaches 96°C and a skewer slides in with no resistance (another 3-4 hrs)
+        t_minus: 300
+      - step: rest wrapped 1 hr — this is not optional, it reabsorbs the juices
+        t_minus: 90
+      - step: unwrap over a bowl, keep the rendered juices
+        t_minus: 30
+      - step: pull with two forks or claws, discarding hard fat and gristle
+        t_minus: 25
+      - step: toss the pulled meat with the reserved juices first, then finishing sauce to taste
+        t_minus: 10
   - name: shoulder — slow-cooker
     steps:
-      - rub as above, sear all faces hard in a pan first (the slow cooker won't build bark)
-      - 8 hrs on low with 100g of the mop in the bottom, no other liquid
-      - lift out, pull, then reduce the cooking liquid in a pan before tossing it through
+      - step: rub as above, sear all faces hard in a pan first (the slow cooker won't build bark)
+        t_minus: 540
+      - step: 8 hrs on low with 100g of the mop in the bottom, no other liquid
+        t_minus: 510
+      - step: lift out, pull, then reduce the cooking liquid in a pan before tossing it through
+        t_minus: 30
     notes: |
       Easier, but you trade the bark for it. Worth spreading the pulled meat on a tray and
       blasting under a hot grill for 5-10 mins to get some crisp edges back.
@@ -184,7 +202,8 @@ variants:
         optional: true
         note: into the foil at the wrap
     steps:
-      - wet brine 12-24 hrs at 5% instead of the overnight dry brine — this is the change that matters most
+      - step: wet brine 12-24 hrs at 5% instead of the overnight dry brine — this is the change that matters most
+        t_minus: 1485
       - if there's no time to brine, inject with salted apple juice or stock instead; it works in minutes, but only while the meat is still raw
       - once it's up to temp it's too late to inject — the muscle is already contracting and squeezing liquid out, so put that liquid in the foil at the wrap instead
       - leave the fat cap thick and untrimmed, cap up

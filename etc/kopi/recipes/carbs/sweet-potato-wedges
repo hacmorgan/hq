@@ -1,20 +1,27 @@
 steps:
-  - peel
+  - step: peel
+    t_minus: 60
   - cut wedges
-  - soak and rinse
-  - boil for 6 mins with big pinch of salt and splash of rice wine vinegar (instead of baking soda) to keep some structure
-  - strain then pour boiled wedges into cornstarch slurry and stir with fork to crunch edges
+  - step: soak and rinse
+    t_minus: 50
+  - step: boil for 6 mins with big pinch of salt and splash of rice wine vinegar (instead of baking soda) to keep some structure
+    t_minus: 40
+  - step: strain then pour boiled wedges into cornstarch slurry and stir with fork to crunch edges
+    t_minus: 30
   - cover with peanut oil
 components:
   - name: oven bake
     steps:
-      - bake at 240°C for 15 mins per side until crisp
+      - step: bake at 240°C for 15 mins per side until crisp
+        t_minus: 30
       - add more oil at halfway flip if dry
   - name: deep fry
     steps:
-      - deep fry in peanut oil at 180°C for 50s
+      - step: deep fry in peanut oil at 180°C for 50s
+        t_minus: 10
       - dry
-      - fry again for 3.5 mins
+      - step: fry again for 3.5 mins
+        t_minus: 5
   - name: spice mix (for 1 big sweet potato)
     ingredients:
       - item: paprika

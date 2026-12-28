@@ -90,29 +90,45 @@ components:
         note: for spice
   - name: prep
     steps:
-      - pat dry
+      - step: pat dry
+        t_minus: 420
       - remove membrane
       - spray with curing salt dilution (2g into 60g water, then 10g diluted mix into another 60g water)
-      - apply rub starting with salt then remainder of mix (2:1 meat:bone side)
-      - refrigerate for 30 mins - 4 hours (overnight okay if no curing salt used)
+      - step: apply rub starting with salt then remainder of mix (2:1 meat:bone side)
+        t_minus: 405
+      - step: refrigerate for 30 mins - 4 hours (overnight okay if no curing salt used)
+        t_minus: 390
   - name: sauce
     steps:
-      - place all ingredients in saucepan and simmer for 45 mins (or until thickened)
+      - step: place all ingredients in saucepan and simmer for 45 mins (or until thickened)
+        t_minus: 120
       - stir occasionally
   - name: cooking
     steps:
-      - oven to 135°C
+      - step: oven to 135°C
+        t_minus: 270
       - place water-filled pan below to catch drippings
       - spray with liquid smoke
-      - into oven on wire rack until surface temp reaches 65°C (roughly 1 hour)
+      - step: into oven on wire rack until surface temp reaches 65°C (roughly 1 hour)
+        t_minus: 255
       - drop temp to 120°C if temp climbs too fast
-      - spray with apple cider then liquid smoke again
-      - back into oven until surface temp reaches 82°C (roughly another hour)
-      - repeat spray with cider then smoke
-      - back into oven until core temp reaches 96°C (roughly another hour)
-      - oven down to 120°C
-      - ribs onto foil + baking paper-lined tray, bone side up
-      - baste topside then bake for 10 mins
-      - flip and baste topside every 10 mins until ribs have a thick glaze (up to an hour)
-      - rest until core temp is down to 65°C
-      - slice and serve
+      - step: spray with apple cider then liquid smoke again
+        t_minus: 195
+      - step: back into oven until surface temp reaches 82°C (roughly another hour)
+        t_minus: 195
+      - step: repeat spray with cider then smoke
+        t_minus: 135
+      - step: back into oven until core temp reaches 96°C (roughly another hour)
+        t_minus: 135
+      - step: oven down to 120°C
+        t_minus: 75
+      - step: ribs onto foil + baking paper-lined tray, bone side up
+        t_minus: 75
+      - step: baste topside then bake for 10 mins
+        t_minus: 70
+      - step: flip and baste topside every 10 mins until ribs have a thick glaze (up to an hour)
+        t_minus: 60
+      - step: rest until core temp is down to 65°C
+        t_minus: 20
+      - step: slice and serve
+        t_minus: 0

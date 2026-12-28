@@ -23,6 +23,9 @@ components:
       i.e. dry batter weight * 9/4 = wet batter weight
   - name: cooking
     steps:
-      - chop oyster mushrooms into thin tenders
-      - double coat with batter (dry -> wet -> dry -> wet)
-      - fry at 175°C
+      - step: chop oyster mushrooms into thin tenders
+        t_minus: 20
+      - step: double coat with batter (dry -> wet -> dry -> wet)
+        t_minus: 15
+      - step: fry at 175°C
+        t_minus: 5

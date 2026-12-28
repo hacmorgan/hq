@@ -31,10 +31,12 @@ components:
         unit: ml
         note: enough to cover. canola, peanut, rice bran
     steps:
-      - put the sliced shallots and cold oil in a saucepan together and bring up to heat from cold — starting cold drives the water off gradually instead of flash-frying the outside
+      - step: put the sliced shallots and cold oil in a saucepan together and bring up to heat from cold — starting cold drives the water off gradually instead of flash-frying the outside
+        t_minus: 50
       - cook at a steady moderate bubble, stirring, until the bubbling slows right down and they turn pale gold. 15-25 mins
       - pull them at pale gold, not brown. they carry over hard and go bitter if you take them to the colour you actually want in the bowl
-      - strain, spread on paper towel, salt lightly. they crisp as they cool
+      - step: strain, spread on paper towel, salt lightly. they crisp as they cool
+        t_minus: 25
       - keep the oil
   - name: pasta and sauce
     ingredients:
@@ -61,14 +63,18 @@ components:
         optional: true
         note: not traditional in aglio e olio, and it competes with the shallots. leave it off the first time
     steps:
-      - boil the pasta in well-salted water, pulling it a good minute shy of al dente — it finishes in the pan
-      - meanwhile, warm the olive oil in a wide skillet over medium-low and add the sliced garlic
+      - step: boil the pasta in well-salted water, pulling it a good minute shy of al dente — it finishes in the pan
+        t_minus: 20
+      - step: meanwhile, warm the olive oil in a wide skillet over medium-low and add the sliced garlic
+        t_minus: 15
       - cook the garlic gently to pale golden. low and slow — browned garlic is bitter and there's nowhere in a four-ingredient sauce for it to hide
       - add the chilli flakes and swirl for 30 secs off the direct heat
-      - add the drained pasta, a good splash of pasta water, and half the fried shallots
+      - step: add the drained pasta, a good splash of pasta water, and half the fried shallots
+        t_minus: 5
       - toss hard over high heat until the water and oil come together into a glossy sauce that coats the strands. add more pasta water as it tightens. this takes a solid minute of real agitation
       - off the heat, stir through the parsley
-      - plate and pile the remaining fried shallots on top
+      - step: plate and pile the remaining fried shallots on top
+        t_minus: 0
   - name: why dried pasta
     notes: |
       This is a southern Italian dish and it's a dried-pasta idiom top to bottom. Three reasons

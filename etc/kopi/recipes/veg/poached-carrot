@@ -7,8 +7,13 @@ ingredients:
   - item: carrot juice
     note: from remaining carrots in bag
 steps:
-  - hold 2 roughly equal size carrots from a 1.5kg bag aside for cooking
-  - juice remaining carrots and strain
-  - cook carrots in juice (nearly covered) for 15-20 mins, until good texture
-  - cook down remaining juice/stock
-  - coat carrots in reduced stock
+  - step: hold 2 roughly equal size carrots from a 1.5kg bag aside for cooking
+    t_minus: 50
+  - step: juice remaining carrots and strain
+    t_minus: 45
+  - step: cook carrots in juice (nearly covered) for 15-20 mins, until good texture
+    t_minus: 30
+  - step: cook down remaining juice/stock
+    t_minus: 15
+  - step: coat carrots in reduced stock
+    t_minus: 5

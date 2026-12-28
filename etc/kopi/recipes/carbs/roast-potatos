@@ -3,29 +3,46 @@ notes: |
 components:
   - name: prep
     steps:
-      - the night before, peel and soak in cold water to remove starch
+      - step: the night before, peel and soak in cold water to remove starch
+        t_minus: 720
   - name: boil & ruffle (≅ 2hr ahead of time)
     steps:
-      - chop into large pieces to account for lost ruffled edges
-      - boil in strongly seasoned water (seawater) for 35 mins, stirring every 5 mins for ruffled edges
-      - strain water (optionally keep for making gravy)
-      - season again and leave to steam for 5 mins
-      - cover and shake for even further ruffled edges
+      - step: chop into large pieces to account for lost ruffled edges
+        t_minus: 130
+      - step: boil in strongly seasoned water (seawater) for 35 mins, stirring every 5 mins for ruffled edges
+        t_minus: 120
+      - step: strain water (optionally keep for making gravy)
+        t_minus: 85
+      - step: season again and leave to steam for 5 mins
+        t_minus: 80
+      - step: cover and shake for even further ruffled edges
+        t_minus: 75
   - name: oily roast (1 hr ahead of time)
     steps:
-      - heat veg oil and optionally duck fat for flavour to 180°C
+      - step: heat veg oil and optionally duck fat for flavour to 180°C
+        t_minus: 60
       - pour half oil into deep roasting tray
-      - place potatoes into oil and pour remaining over top
-      - into 180°C oven for 40 mins
-      - add garlic & rosemary (aromats)
-      - back in for 10 more mins
+      - step: place potatoes into oil and pour remaining over top
+        t_minus: 55
+      - step: into 180°C oven for 40 mins
+        t_minus: 50
+      - step: add garlic & rosemary (aromats)
+        t_minus: 10
+      - step: back in for 10 more mins
+        t_minus: 10
   - name: SHORTER ALTERNATE VERSION
     steps:
-      - peel potatoes, cut into roughly 50mm-sided pieces, soak for a few hours
-      - boil for 25 mins instead of 35 mins
-      - bring oil pan to 200°C initially
-      - bake for 30 mins
-      - add aromats
+      - step: peel potatoes, cut into roughly 50mm-sided pieces, soak for a few hours
+        t_minus: 270
+      - step: boil for 25 mins instead of 35 mins
+        t_minus: 105
+      - step: bring oil pan to 200°C initially
+        t_minus: 60
+      - step: bake for 30 mins
+        t_minus: 50
+      - step: add aromats
+        t_minus: 20
       - bake for 10 mins
-      - remove oil, add rack, baste one last time
+      - step: remove oil, add rack, baste one last time
+        t_minus: 10
       - bake for 10 mins

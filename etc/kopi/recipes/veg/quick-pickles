@@ -20,7 +20,8 @@ components:
         unit: ea
         optional: true
     steps:
-      - heat everything until sugar and salt just dissolve, don't boil
+      - step: heat everything until sugar and salt just dissolve, don't boil
+        t_minus: 135
   - name: red onion
     ingredients:
       - item: red onion
@@ -30,8 +31,10 @@ components:
         basis: true
         note: large, sliced 2mm on a mandoline
     steps:
-      - slice thin, pack into the jar
-      - pour over hot brine to cover
+      - step: slice thin, pack into the jar
+        t_minus: 125
+      - step: pour over hot brine to cover
+        t_minus: 120
       - 10 mins to edible, 30 mins to properly pink, best after 2 hrs
       - keeps 3 weeks in the fridge
   - name: cucumber
@@ -48,8 +51,10 @@ components:
         note: smashed
         optional: true
     steps:
-      - salt the rounds 15 mins and pat dry first, or they go soft
-      - pack with dill and garlic, pour over brine cooled to warm — hot brine cooks the crunch out
+      - step: salt the rounds 15 mins and pat dry first, or they go soft
+        t_minus: 80
+      - step: pack with dill and garlic, pour over brine cooled to warm — hot brine cooks the crunch out
+        t_minus: 65
       - 1 hr minimum
       - keeps 1 week in the fridge, crunch fades after 3-4 days
 notes: |

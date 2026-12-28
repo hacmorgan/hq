@@ -42,9 +42,11 @@ components:
       - item: bread flour
         mass: 20
     steps:
-      - whisk together in small saucepan
+      - step: whisk together in small saucepan
+        t_minus: 330
       - heat on medium, whisk constantly until thickened into a paste
-      - set aside
+      - step: set aside
+        t_minus: 315
   - name: dough
     ingredients:
       - item: whole milk
@@ -70,26 +72,39 @@ components:
       - item: neutral oil
         note: for greasing the proofing bowl — canola, vegetable or grapeseed. see notes
     steps:
-      - warm milk to 35°C
-      - whisk in instant yeast until dissolved, rest in a warm spot 8 mins
-      - in stand mixer bowl, whisk together bread flour, granulated sugar, fine sea salt
-      - fit dough hook, turn to low
-      - slowly stream in milk/yeast mixture, mix briefly to combine
-      - add tangzhong, 1 egg, 1 egg yolk; mix on medium-low until combined, scraping down sides
-      - gradually add 42g softened butter in pieces, fully incorporating before adding more
-      - knead on medium-low 5-8 mins until smooth
-      - shape into ball, place seam-side down in a bowl greased with a tsp of neutral oil, wiped to a thin film up the sides too
+      - step: warm milk to 35°C
+        t_minus: 315
+      - step: whisk in instant yeast until dissolved, rest in a warm spot 8 mins
+        t_minus: 310
+      - step: in stand mixer bowl, whisk together bread flour, granulated sugar, fine sea salt
+        t_minus: 300
+      - step: fit dough hook, turn to low
+        t_minus: 295
+      - step: slowly stream in milk/yeast mixture, mix briefly to combine
+        t_minus: 290
+      - step: add tangzhong, 1 egg, 1 egg yolk; mix on medium-low until combined, scraping down sides
+        t_minus: 280
+      - step: gradually add 42g softened butter in pieces, fully incorporating before adding more
+        t_minus: 270
+      - step: knead on medium-low 5-8 mins until smooth
+        t_minus: 260
+      - step: shape into ball, place seam-side down in a bowl greased with a tsp of neutral oil, wiped to a thin film up the sides too
+        t_minus: 245
       - cover with a damp towel, or better cling film or a lid — towels stick to enriched dough and let it skin over
-      - proof in a warm spot 1-1.5 hours until doubled
+      - step: proof in a warm spot 1-1.5 hours until doubled
+        t_minus: 240
   - name: shaping
     steps:
-      - punch dough down, turn onto lightly floured surface
-      - divide into 6 pieces, ~95-105g each
+      - step: punch dough down, turn onto lightly floured surface
+        t_minus: 165
+      - step: divide into 6 pieces, ~95-105g each
+        t_minus: 160
       - 'for each piece: stretch and fold edges toward centre, flip seam-side down'
       - drag dough toward you keeping contact with the board to build tension; rotate 90°, repeat around the perimeter until a tight smooth ball forms
   - name: second proof
     steps:
-      - place on greased parchment-lined tray with 6cm between buns
+      - step: place on greased parchment-lined tray with 6cm between buns
+        t_minus: 150
       - cover to prevent drying, with at least 8cm of headroom — nothing may touch the buns, see notes
       - best is a large clear plastic storage box inverted over the tray; you can watch the rise without lifting it
       - otherwise a deep roasting tray or big upturned bowl, the whole tray inside a puffed-up plastic bag, or an inverted tray propped on ramekins outside the 6cm spacing
@@ -109,11 +124,16 @@ variants:
           - item: melted butter
             note: for brushing after baking
         steps:
-          - preheat oven to 190°C
-          - whisk 1 egg with a splash of milk; brush tops of buns
-          - bake 16-18 mins until deeply golden
-          - immediately brush generously with melted butter
-          - cool completely on rack before slicing
+          - step: preheat oven to 190°C
+            t_minus: 75
+          - step: whisk 1 egg with a splash of milk; brush tops of buns
+            t_minus: 55
+          - step: bake 16-18 mins until deeply golden
+            t_minus: 50
+          - step: immediately brush generously with melted butter
+            t_minus: 35
+          - step: cool completely on rack before slicing
+            t_minus: 30
   - name: crustier
     components:
       - name: baking
@@ -125,12 +145,17 @@ variants:
           - item: water
             note: a splash, for egg wash — milk softens the crust and browns faster
         steps:
-          - preheat oven to 200°C
-          - whisk 1 egg with a splash of water; brush tops of buns
-          - bake 18-22 mins until deeply golden
-          - for the last 3-4 mins, turn the oven off and prop the door ajar to dry the crust
+          - step: preheat oven to 200°C
+            t_minus: 80
+          - step: whisk 1 egg with a splash of water; brush tops of buns
+            t_minus: 60
+          - step: bake 18-22 mins until deeply golden
+            t_minus: 55
+          - step: for the last 3-4 mins, turn the oven off and prop the door ajar to dry the crust
+            t_minus: 40
           - no butter brush — it soaks in and softens the crust
-          - cool completely on rack, uncovered — bagging them warm traps steam and softens the crust within the hour
+          - step: cool completely on rack, uncovered — bagging them warm traps steam and softens the crust within the hour
+            t_minus: 35
         notes: |
           Untested as of 2026-12-06. Method changes only, same dough. The 20g sugar plus egg
           wash browns fast, so watch the colour from 16 mins — if they're going too dark

@@ -33,38 +33,44 @@ ingredients:
 components:
   - name: prep the silverbeet
     steps:
-      - cut the tough white/coloured stems away from the leaves
+      - step: cut the tough white/coloured stems away from the leaves
+        t_minus: 35
       - wash the green leaves thoroughly to remove any grit
       - shred the leaves finely so they cook down quickly
       - 'stems: slice finely like celery and sauté 3 mins before the leaves go in — don''t waste them'
       - 'kale instead: strip and bin the ribs (they stay woody), shred the leaves finer than you would silverbeet'
   - name: crisp the bacon
     steps:
-      - chopped bacon into a cold frying pan
+      - step: chopped bacon into a cold frying pan
+        t_minus: 30
       - heat to medium-high
       - cook until crispy and it has released its fat
       - remove with a slotted spoon, leaving the bacon fat in the pan
   - name: sauté the silverbeet & tomatoes
     steps:
-      - silverbeet and tomatoes into the hot bacon fat
+      - step: silverbeet and tomatoes into the hot bacon fat
+        t_minus: 20
       - sauté 3-4 mins until the silverbeet is completely wilted and the tomatoes soften
       - 'kale instead: 5-7 mins, and add a splash of water or a knob of butter once it hits the fat — it won''t release liquid the way silverbeet does'
       - remove and set aside with the bacon
   - name: toast the sourdough
     steps:
       - wipe the pan lightly if needed, or use the remaining residue for flavour
-      - drizzle the sourdough slices with olive oil
+      - step: drizzle the sourdough slices with olive oil
+        t_minus: 12
       - toast in the pan 2 mins each side until golden and crunchy
       - remove onto the serving plates
   - name: cook the eggs
     steps:
-      - lower the heat to medium
+      - step: lower the heat to medium
+        t_minus: 8
       - 'option A (scramble): whisked eggs straight into the pan, stir gently until softly set'
       - 'option B (fried): crack straight into the pan, cook to your liking'
       - 'option C (poached): done separately and ahead — see poached-eggs'
   - name: assemble and garnish
     steps:
-      - layer the wilted silverbeet and tomatoes onto the toasted sourdough
+      - step: layer the wilted silverbeet and tomatoes onto the toasted sourdough
+        t_minus: 3
       - top with the eggs and crispy bacon
       - generously scatter the crumbled feta and sliced spring onion
       - finish with a heavy handful of fresh parsley

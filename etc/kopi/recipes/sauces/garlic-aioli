@@ -33,10 +33,12 @@ components:
       - item: salt
         note: to taste
     steps:
-      - paste the garlic with a pinch of salt under the flat of a knife, or microplane it
+      - step: paste the garlic with a pinch of salt under the flat of a knife, or microplane it
+        t_minus: 25
       - stir through the mayo with the lemon juice
       - fold in the olive oil last, by hand
-      - rest 15 mins before tasting — the garlic needs a moment to come out
+      - step: rest 15 mins before tasting — the garlic needs a moment to come out
+        t_minus: 15
   - name: from scratch
     ingredients:
       - item: egg yolk

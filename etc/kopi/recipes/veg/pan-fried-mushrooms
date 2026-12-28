@@ -1,9 +1,13 @@
 steps:
-  - chop shrooms and add to skillet
-  - add 1/4 cup water
+  - step: chop shrooms and add to skillet
+    t_minus: 20
+  - step: add 1/4 cup water
+    t_minus: 18
   - set burner to 180°C to cook and boil off water, stirring as they cook (should take 4-8 mins)
-  - once water is mostly gone and temp starts rising, add smol amount of oil
-  - cook a further 4-8 mins until browned
+  - step: once water is mostly gone and temp starts rising, add smol amount of oil
+    t_minus: 10
+  - step: cook a further 4-8 mins until browned
+    t_minus: 8
 components:
   - name: optional extra flaves (after browning mushrooms)
     steps:

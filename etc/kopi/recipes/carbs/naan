@@ -41,11 +41,16 @@ ingredients:
 components:
   - name: dough
     steps:
-      - mix water, yeast, yogurt, butter and sugar
-      - when cool (lukewarm, not hot from the butter) add salt and bread flour
-      - mix everything in a dough mixer or by hand, ~5-8 mins until smooth and soft
-      - put a little oil on it, cover it and keep it in a warm place for at least an hour or until it doubles
-      - cut into 6 equal balls (~85g), cover and let it rise for half an hour
+      - step: mix water, yeast, yogurt, butter and sugar
+        t_minus: 180
+      - step: when cool (lukewarm, not hot from the butter) add salt and bread flour
+        t_minus: 165
+      - step: mix everything in a dough mixer or by hand, ~5-8 mins until smooth and soft
+        t_minus: 150
+      - step: put a little oil on it, cover it and keep it in a warm place for at least an hour or until it doubles
+        t_minus: 135
+      - step: cut into 6 equal balls (~85g), cover and let it rise for half an hour
+        t_minus: 60
   - name: garnish
     ingredients:
       - item: ghee
@@ -64,13 +69,18 @@ components:
         unit: tbsp
         note: chopped
     steps:
-      - mix ghee, garlic and cilantro
+      - step: mix ghee, garlic and cilantro
+        t_minus: 15
   - name: cook
     steps:
-      - roll each dough ball into an oval shape with little dry flour, ~5mm thick
-      - heat a flat pan on medium high heat (~200°C)
-      - cook it with applying a little ghee on both sides until light brown, ~1-2 mins a side — it should bubble up on the first side before you flip
-      - before serving brush it with ghee/garlic/cilantro mixture
+      - step: roll each dough ball into an oval shape with little dry flour, ~5mm thick
+        t_minus: 30
+      - step: heat a flat pan on medium high heat (~200°C)
+        t_minus: 25
+      - step: cook it with applying a little ghee on both sides until light brown, ~1-2 mins a side — it should bubble up on the first side before you flip
+        t_minus: 20
+      - step: before serving brush it with ghee/garlic/cilantro mixture
+        t_minus: 5
 notes: |
   From Ma's Kitchen. The original is in cups and spoons; the grams are conversions (bread
   flour at 130g/cup). The salt amount, kneading time, rolled thickness, pan temp and cook

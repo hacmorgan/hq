@@ -24,14 +24,22 @@ variants:
       - item: water
         note: top up as needed
     steps:
-      - blanch pork belly cubes for a few mins and drain
-      - add veg oil and sugar to a 160°C pan to melt and start caramelising (few mins)
-      - add chopped onion and cook for a few mins until translucent
-      - add pork
-      - add dark soy, light soy, and shaoxing
-      - top up with water
-      - cover with lid and simmer for 1.5 hours, stirring every 15 mins to prevent burning
-      - remove lid and cook down to thicken sauce
+      - step: blanch pork belly cubes for a few mins and drain
+        t_minus: 145
+      - step: add veg oil and sugar to a 160°C pan to melt and start caramelising (few mins)
+        t_minus: 135
+      - step: add chopped onion and cook for a few mins until translucent
+        t_minus: 130
+      - step: add pork
+        t_minus: 125
+      - step: add dark soy, light soy, and shaoxing
+        t_minus: 120
+      - step: top up with water
+        t_minus: 115
+      - step: cover with lid and simmer for 1.5 hours, stirring every 15 mins to prevent burning
+        t_minus: 110
+      - step: remove lid and cook down to thicken sauce
+        t_minus: 20
   - name: fallow — dry caramel, aromats not onion
     ingredients:
       - item: pork belly
@@ -60,19 +68,28 @@ variants:
       - item: water
         note: only 3/4 up the belly, not covering
     steps:
-      - blanch the diced belly in boiling water ~3 mins to render a little fat and start the cook
-      - drain, pat dry on paper, tip the water out and put the same pan back on the heat
-      - palm sugar into the dry pan on low heat, melt until it turns a dark rich caramel
-      - pork back in, cook out 1-2 mins to boil off the water still clinging to it
-      - shaoxing in, then turn the heat right down
+      - step: blanch the diced belly in boiling water ~3 mins to render a little fat and start the cook
+        t_minus: 145
+      - step: drain, pat dry on paper, tip the water out and put the same pan back on the heat
+        t_minus: 140
+      - step: palm sugar into the dry pan on low heat, melt until it turns a dark rich caramel
+        t_minus: 130
+      - step: pork back in, cook out 1-2 mins to boil off the water still clinging to it
+        t_minus: 125
+      - step: shaoxing in, then turn the heat right down
+        t_minus: 120
       - light and dark soy, 2:1
       - spring onion, ginger and star anise
       - water last, only 3/4 up the belly — too much and it costs you flavour
-      - lid on, low heat, ~1 hr then check
+      - step: lid on, low heat, ~1 hr then check
+        t_minus: 110
       - at ~40 mins the soy has reduced but the belly still has no give under the spoon — add a touch more water and carry on
-      - from ~1.5 hrs keep moving and stirring so the fat and juices homogenise into a glaze
-      - fresh green onion through at the end for the raw allium hit
-      - serve with steamed rice and Chinese spinach
+      - step: from ~1.5 hrs keep moving and stirring so the fat and juices homogenise into a glaze
+        t_minus: 20
+      - step: fresh green onion through at the end for the raw allium hit
+        t_minus: 5
+      - step: serve with steamed rice and Chinese spinach
+        t_minus: 0
     notes: |
       Fallow's level-1 belly. Same dish as the version above, but three changes worth stealing
       even if you cook the original: a dry caramel taken properly dark before the pork goes in,

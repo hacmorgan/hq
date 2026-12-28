@@ -14,11 +14,16 @@ components:
       - item: bay leaf
       - item: green part of leek
     steps:
-      - gently sear meat in 150°C pan to golden brown
-      - remove meat and reduce red wine in the same pan
-      - make bouquet garni of thyme, rosemary and bay, wrapped in green part of leek
-      - add beef stock once wine reduced
-      - add all to dutch oven, add cartouche, into 160°C oven for 3.5 hours or so
+      - step: gently sear meat in 150°C pan to golden brown
+        t_minus: 390
+      - step: remove meat and reduce red wine in the same pan
+        t_minus: 360
+      - step: make bouquet garni of thyme, rosemary and bay, wrapped in green part of leek
+        t_minus: 345
+      - step: add beef stock once wine reduced
+        t_minus: 330
+      - step: add all to dutch oven, add cartouche, into 160°C oven for 3.5 hours or so
+        t_minus: 330
   - name: pomme duchesse
     ingredients:
       - item: potatoes
@@ -31,11 +36,14 @@ components:
       - item: pepper
       - item: nutmeg
     steps:
-      - roast potatoes at 180°C on salt until soft
-      - scoop out insides, rice and tammy sieve
+      - step: roast potatoes at 180°C on salt until soft
+        t_minus: 120
+      - step: scoop out insides, rice and tammy sieve
+        t_minus: 60
       - melt butter
       - whisk an egg yolk
-      - combine potato with butter, egg yolk, pepper and nutmeg
+      - step: combine potato with butter, egg yolk, pepper and nutmeg
+        t_minus: 50
     notes: |
       Should still be stiff enough to survive the oven. Too buttery and it'll bubble.
   - name: mirepoix
@@ -46,25 +54,38 @@ components:
       - item: butter
       - item: tomato puree
     steps:
-      - dice shallots, mushrooms and carrots
-      - sweat down shallots in foaming butter
-      - increase heat and add mushroom
-      - finally add carrot
+      - step: dice shallots, mushrooms and carrots
+        t_minus: 160
+      - step: sweat down shallots in foaming butter
+        t_minus: 145
+      - step: increase heat and add mushroom
+        t_minus: 135
+      - step: finally add carrot
+        t_minus: 130
       - don't cook too much, it will be in the oven for a while, but do get some colour
-      - add tomato puree and cook down some
+      - step: add tomato puree and cook down some
+        t_minus: 125
   - name: sauce / pie filling
     steps:
-      - remove meat after braise in oven
-      - pour remaining sauce into mirepoix pan
-      - get sauce to good consistency
-      - add some worcestershire sauce
-      - reintroduce meat
+      - step: remove meat after braise in oven
+        t_minus: 120
+      - step: pour remaining sauce into mirepoix pan
+        t_minus: 115
+      - step: get sauce to good consistency
+        t_minus: 105
+      - step: add some worcestershire sauce
+        t_minus: 80
+      - step: reintroduce meat
+        t_minus: 70
   - name: finishing
     ingredients:
       - item: melted butter
     steps:
-      - add combined mix to final pot/pan, leave an inch or so at the top
-      - pack duchesse on top with domed top
+      - step: add combined mix to final pot/pan, leave an inch or so at the top
+        t_minus: 60
+      - step: pack duchesse on top with domed top
+        t_minus: 45
       - use melted butter and spatula to smooth
       - use fork or any old tool with melted butter to texture top surface for browning
-      - into 160°C oven for 25 mins or so (check after 20)
+      - step: into 160°C oven for 25 mins or so (check after 20)
+        t_minus: 30

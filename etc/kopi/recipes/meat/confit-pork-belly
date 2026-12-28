@@ -19,37 +19,51 @@ components:
       - item: bay leaves
         note: lightly scrunched, no need to strip them down
     steps:
-      - herbs, peppercorns, garlic and salt into cold water
+      - step: herbs, peppercorns, garlic and salt into cold water
+        t_minus: 1935
       - warm through slightly — just enough to dissolve the salt and honey
       - honey in last, and use the warm water to rinse every drop out of the spoon
       - stir slowly until salt and honey have dissolved
       - no need to boil and cool it down; salt dissolves fine at lukewarm and boiling is wasted energy
-      - submerge the belly, aromats over the top
+      - step: submerge the belly, aromats over the top
+        t_minus: 1905
       - 12 hrs
   - name: confit
     ingredients:
       - item: pork fat
         note: lard, enough to hold the belly
     steps:
-      - lift the belly out and pick off all the aromats
-      - rinse under cold running water 15-20 mins to wash the salt solution off, then pat dry
-      - belly into the pan with the lard, and warm very gently to 90°C
-      - once the fat is at 90°C, into an oven also at 90°C
+      - step: lift the belly out and pick off all the aromats
+        t_minus: 1185
+      - step: rinse under cold running water 15-20 mins to wash the salt solution off, then pat dry
+        t_minus: 1170
+      - step: belly into the pan with the lard, and warm very gently to 90°C
+        t_minus: 1145
+      - step: once the fat is at 90°C, into an oven also at 90°C
+        t_minus: 1125
       - about 5.5 hrs
   - name: press and set
     steps:
-      - lift the belly gently into a container and pour the fat back over
-      - weight it — 2kg — and into the fridge overnight, 12 hrs minimum, for a flat even surface
-      - peel it out of the set fat
-      - trim off the excess fat and reserve it, for roast potatoes or general cooking
+      - step: lift the belly gently into a container and pour the fat back over
+        t_minus: 795
+      - step: weight it — 2kg — and into the fridge overnight, 12 hrs minimum, for a flat even surface
+        t_minus: 780
+      - step: peel it out of the set fat
+        t_minus: 60
+      - step: trim off the excess fat and reserve it, for roast potatoes or general cooking
+        t_minus: 55
       - tidy up the sides
-      - remove the skin, and score the fat on top in a crosshatch
+      - step: remove the skin, and score the fat on top in a crosshatch
+        t_minus: 45
   - name: finish
     steps:
-      - pan on medium-high, belly in scored side down
+      - step: pan on medium-high, belly in scored side down
+        t_minus: 20
       - press down as it goes in to get good contact
-      - cook it roughly 80% of the way on that fat side, until deeply coloured
-      - into a low oven, 140-150°C, just to warm through
+      - step: cook it roughly 80% of the way on that fat side, until deeply coloured
+        t_minus: 15
+      - step: into a low oven, 140-150°C, just to warm through
+        t_minus: 10
   - name: serving
     steps:
       - apple and sichuan ketchup

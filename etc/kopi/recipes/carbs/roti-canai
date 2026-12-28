@@ -29,28 +29,39 @@ ingredients:
 components:
   - name: dough (the day before)
     steps:
-      - whisk water, egg, condensed milk, sugar and salt until the sugar dissolves
-      - add flour and mix to a shaggy ball, then knead in the 25g ghee
-      - knead 10-15 mins by hand, or kitchenaid dough hook speed 2 for 8-10 mins, until very smooth, soft and slightly tacky — softer than bread dough. err soft; a stiff dough won't stretch thin
-      - rest covered 20 mins, then divide into 10 balls (~85g each), tucking each tight and smooth
-      - coat each ball generously in oil or ghee and pack them snugly in a container, pouring the rest of the fat over so they sit half submerged
-      - cover and rest at room temp 4 hrs minimum, or overnight in the fridge (8-12 hrs) — better. bring back to room temp 1 hr before stretching
+      - step: whisk water, egg, condensed milk, sugar and salt until the sugar dissolves
+        t_minus: 855
+      - step: add flour and mix to a shaggy ball, then knead in the 25g ghee
+        t_minus: 840
+      - step: knead 10-15 mins by hand, or kitchenaid dough hook speed 2 for 8-10 mins, until very smooth, soft and slightly tacky — softer than bread dough. err soft; a stiff dough won't stretch thin
+        t_minus: 825
+      - step: rest covered 20 mins, then divide into 10 balls (~85g each), tucking each tight and smooth
+        t_minus: 810
+      - step: coat each ball generously in oil or ghee and pack them snugly in a container, pouring the rest of the fat over so they sit half submerged
+        t_minus: 780
+      - step: cover and rest at room temp 4 hrs minimum, or overnight in the fridge (8-12 hrs) — better. bring back to room temp 1 hr before stretching
+        t_minus: 765
   - name: stretch and coil
     steps:
-      - oil the bench (not flour — flour toughens it and stops the layers separating) and oil your hands
+      - step: oil the bench (not flour — flour toughens it and stops the layers separating) and oil your hands
+        t_minus: 100
       - press a ball flat with your palm, then work it outward from the centre with your fingertips, lifting and pulling the edges, until it's paper-thin and you can see the bench through it — ~50-60cm across. small holes are fine
       - or the flip — pick it up by one edge and slap it onto the bench in an arc, flipping it over itself, a few times. faster once you have it; the fingertip method gets there without the practice
       - drizzle ~1 tsp ghee over the whole sheet
       - gather it into a loose rope by pushing it together from both sides, ruffled like a fan — don't flatten it, the air pockets are the layers
       - coil the rope into a loose snail, tucking the end underneath
-      - repeat with the rest, then rest the coils covered 15-30 mins so the gluten relaxes for the final press
+      - step: repeat with the rest, then rest the coils covered 15-30 mins so the gluten relaxes for the final press
+        t_minus: 55
   - name: cook
     steps:
-      - heat a flat pan or tawa to medium-high, ~200°C
+      - step: heat a flat pan or tawa to medium-high, ~200°C
+        t_minus: 30
       - press a coil out to ~20cm with your fingers, pushing from the centre outward — don't roll it, the pin seals the layers back together
-      - into the dry pan with ~1/2 tsp ghee, 1-2 mins a side until blistered and golden in patches, flipping once or twice
+      - step: into the dry pan with ~1/2 tsp ghee, 1-2 mins a side until blistered and golden in patches, flipping once or twice
+        t_minus: 20
       - straight off the pan, scrunch it — clap it hard between both hands from the sides, or push the edges inward on the board, so the layers break apart and fluff up. this is half the texture, don't skip it
-      - serve immediately with dhal or curry
+      - step: serve immediately with dhal or curry
+        t_minus: 0
 notes: |
   The texture comes from three things, and they're all about getting a sheet thin enough
   that coiling it builds real layers:

@@ -55,22 +55,33 @@ components:
       - item: neutral oil
         mass: 40
     steps:
-      - toast the coriander, cumin and fennel in a dry pan until fragrant, then grind
-      - blend lemongrass, shallots, garlic, galangal, turmeric and candlenuts to a fine paste
-      - stir the ground spices, gula melaka, salt and oil through the paste
+      - step: toast the coriander, cumin and fennel in a dry pan until fragrant, then grind
+        t_minus: 570
+      - step: blend lemongrass, shallots, garlic, galangal, turmeric and candlenuts to a fine paste
+        t_minus: 555
+      - step: stir the ground spices, gula melaka, salt and oil through the paste
+        t_minus: 540
   - name: chicken
     steps:
       - thigh, not breast — breast dries out over coals before it takes any colour
-      - 2.5cm cubes, fat left on; it bastes the skewer as it renders
-      - marinate 4 hrs to overnight
-      - thread 4-5 pieces tight, leaving a handle
-      - grill through, 2-3 mins a side
+      - step: 2.5cm cubes, fat left on; it bastes the skewer as it renders
+        t_minus: 530
+      - step: marinate 4 hrs to overnight
+        t_minus: 510
+      - step: thread 4-5 pieces tight, leaving a handle
+        t_minus: 30
+      - step: grill through, 2-3 mins a side
+        t_minus: 10
   - name: beef
     steps:
-      - rump or topside, 2cm cubes cut against the grain
-      - marinate overnight — beef takes the rempah more slowly than chicken
-      - thread 4-5 pieces tight
-      - grill hotter and faster than the chicken and pull at medium; beef satay goes tough well before it goes dry
+      - step: rump or topside, 2cm cubes cut against the grain
+        t_minus: 530
+      - step: marinate overnight — beef takes the rempah more slowly than chicken
+        t_minus: 510
+      - step: thread 4-5 pieces tight
+        t_minus: 30
+      - step: grill hotter and faster than the chicken and pull at medium; beef satay goes tough well before it goes dry
+        t_minus: 10
   - name: basting oil
     ingredients:
       - item: neutral oil
@@ -82,12 +93,14 @@ components:
         unit: ea
         note: bruised at one end to make a brush
     steps:
-      - combine oil and marinade in a bowl
+      - step: combine oil and marinade in a bowl
+        t_minus: 35
       - smash the ends of the lemongrass stalks flat and tie them into a brush
       - baste at every turn — the brush is not just for show, it lays down aromatics that char onto the meat
   - name: grilling
     steps:
-      - soak bamboo skewers 30 mins minimum, or they burn through
+      - step: soak bamboo skewers 30 mins minimum, or they burn through
+        t_minus: 60
       - charcoal if you have it; this is a dish built around smoke and direct radiant heat
       - grill screaming hot and fast, close to the coals
       - keep them moving — the gula melaka means they go from caramelised to burnt quickly
@@ -103,7 +116,8 @@ components:
         optional: true
         note: compressed rice cakes; plain steamed rice pressed and cut works
     steps:
-      - pile the skewers up, peanut sauce in a bowl alongside for dipping
+      - step: pile the skewers up, peanut sauce in a bowl alongside for dipping
+        t_minus: 0
       - raw cucumber and onion chunks on the side — they're the palate cleanser between sticks, not a garnish
 notes: |
   Singapore hawker style, so rempah-driven and caramelised rather than the pale

@@ -1,9 +1,13 @@
 steps:
-  - add chopped onions to cold skillet
+  - step: add chopped onions to cold skillet
+    t_minus: 40
   - add a tiny bit of salt
   - add a lot of water
   - pan to 140°C
   - put lid on to trap steam
-  - cook/wilt for 10 mins
-  - remove lid and boil off water
-  - add oil/butter, keep stirring to cook down
+  - step: cook/wilt for 10 mins
+    t_minus: 30
+  - step: remove lid and boil off water
+    t_minus: 20
+  - step: add oil/butter, keep stirring to cook down
+    t_minus: 15

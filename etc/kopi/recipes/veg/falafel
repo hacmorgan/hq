@@ -33,6 +33,8 @@ ingredients:
     qty: 5
     unit: tbsp
 steps:
-  - soak dried chickpeas overnight
+  - step: soak dried chickpeas overnight
+    t_minus: 750
   - drain chickpeas
-  - add all ingredients to food processor and blend until combined
+  - step: add all ingredients to food processor and blend until combined
+    t_minus: 30

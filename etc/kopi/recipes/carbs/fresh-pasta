@@ -24,7 +24,8 @@ notes: |
 components:
   - name: rolling — machine
     steps:
-      - cut into 4, keep the rest wrapped — dough skins over fast and a dried edge tears
+      - step: cut into 4, keep the rest wrapped — dough skins over fast and a dried edge tears
+        t_minus: 75
       - flatten to roughly roller width, run through the widest setting
       - laminate — fold in thirds like a letter, turn 90° so the open ends feed in, run through the widest setting again. repeat 3-4 times
       - laminating is the skipped step that matters most: it squares up the sheet so you're not chasing a ragged oval, and aligns the gluten along the strand, which is what makes cooked pasta taut rather than floppy
@@ -61,7 +62,8 @@ components:
     steps:
       - dry the sheet on the bench 10-15 mins first — leathery, not tacky, or the strands stick the moment they're cut. but not brittle: if it cracks when folded the edges will shatter
       - dust both sides with semolina before folding or rolling it
-      - machine — feed through the cutter attachment, catch the strands, toss straight into semolina
+      - step: machine — feed through the cutter attachment, catch the strands, toss straight into semolina
+        t_minus: 25
       - by hand — fold loosely into a flat roll or into thirds, slice across with a long sharp knife in one decisive stroke. sawing drags and fuses the edges
       - unfurl each cut immediately on the back of the knife and toss into semolina. strands left coiled weld within minutes
       - the bowl is for tossing, the tray is for storing. lift and separate with your fingers so every face gets coated, not just the outside of the clump
@@ -97,9 +99,11 @@ components:
       - filled shapes freeze well and fridge badly — the filling weeps and the base goes soggy within hours
   - name: cooking
     steps:
-      - big pot, hard rolling boil, 10g salt per litre. the water is the only seasoning the pasta itself gets
+      - step: big pot, hard rolling boil, 10g salt per litre. the water is the only seasoning the pasta itself gets
+        t_minus: 20
       - no oil in the water. it only coats the strands and stops sauce sticking later
-      - 60-180 secs, not minutes. thin tagliolini can be done at 45 secs. taste from 45 secs and don't walk away
+      - step: 60-180 secs, not minutes. thin tagliolini can be done at 45 secs. taste from 45 secs and don't walk away
+        t_minus: 3
       - done when it's just past raw in the centre. fresh egg pasta has no real al dente stage — it goes from underdone to soft over about 20 seconds, so err early
       - the water goes starchy much faster than with dried pasta and emulsifies better. save a mugful before draining
       - finish in the sauce pan, not the bowl — 30 secs with a splash of that water and vigorous tossing off the heat is what makes sauce cling
@@ -162,13 +166,16 @@ variants:
       **The rest**
       Not optional — unrested dough springs back and never gets thin.
     steps:
-      - mound the flour, make a wide well, beat the eggs in it with a fork and pull flour from the inner wall until it's too stiff to fork
+      - step: mound the flour, make a wide well, beat the eggs in it with a fork and pull flour from the inner wall until it's too stiff to fork
+        t_minus: 135
       - work the leftover flour in gradually over the first minutes of kneading, stopping when the dough stops accepting it
-      - bring together, scrape the board clean, knead 10 mins
+      - step: bring together, scrape the board clean, knead 10 mins
+        t_minus: 125
       - step: it should finish smooth, tight and firmer than bread dough, like firm plasticine
         substeps:
           - stop while it's still slightly tackier than you think it should be
-      - wrap tightly, rest 30 mins minimum, an hour better
+      - step: wrap tightly, rest 30 mins minimum, an hour better
+        t_minus: 120
       - keeps 24 hrs in the fridge. back to room temp before rolling or it cracks
   - name: eggless semolina and water
     notes: |
@@ -189,8 +196,10 @@ variants:
       - item: salt
         mass: 5
     steps:
-      - mix to a shaggy mass, knead 10-12 mins. it starts unpromisingly crumbly and comes good — don't add water for at least 5 mins
-      - rest wrapped 30-60 mins, knead another 2 mins. noticeably smoother the second time
+      - step: mix to a shaggy mass, knead 10-12 mins. it starts unpromisingly crumbly and comes good — don't add water for at least 5 mins
+        t_minus: 135
+      - step: rest wrapped 30-60 mins, knead another 2 mins. noticeably smoother the second time
+        t_minus: 125
       - "orecchiette — 1.5cm rope, 1cm pieces, drag each across the board with a blunt knife, flip inside out over your thumb"
       - "cavatelli — same rope, drag with two fingers or a gnocchi board, don't invert"
       - "pici — 3-4mm ropes rolled by hand. thick, uneven, chewy, the most forgiving shape there is"

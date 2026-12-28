@@ -59,7 +59,8 @@ components:
         optional: true
         note: toasted first
     steps:
-      - blend everything to a fine paste with a splash of water
+      - step: blend everything to a fine paste with a splash of water
+        t_minus: 65
   - name: sauce
     ingredients:
       - item: roasted peanuts
@@ -79,8 +80,13 @@ components:
       - item: water
         mass: 400
     steps:
-      - fry the rempah in the oil over medium-low 15-20 mins until it darkens and the oil splits back out
-      - stir in the ground peanuts, 2 mins
-      - add tamarind water, gula melaka, salt and the water
-      - simmer 20-30 mins until it coats a spoon, stirring so it doesn't catch
-      - balance at the end — sweet, sour, salty, hot, in that order of prominence
+      - step: fry the rempah in the oil over medium-low 15-20 mins until it darkens and the oil splits back out
+        t_minus: 55
+      - step: stir in the ground peanuts, 2 mins
+        t_minus: 33
+      - step: add tamarind water, gula melaka, salt and the water
+        t_minus: 30
+      - step: simmer 20-30 mins until it coats a spoon, stirring so it doesn't catch
+        t_minus: 25
+      - step: balance at the end — sweet, sour, salty, hot, in that order of prominence
+        t_minus: 0

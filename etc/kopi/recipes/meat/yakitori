@@ -16,7 +16,8 @@ components:
         optional: true
         note: experiment
     steps:
-      - put all ingredients in small saucepan and bring to boil
+      - step: put all ingredients in small saucepan and bring to boil
+        t_minus: 20
       - reduce heat to simmer and cook for about 5 minutes until quantity is reduced by a third
   - name: skewers
     ingredients:
@@ -25,6 +26,9 @@ components:
       - item: spring onion
         note: cut into 3cm lengths
     steps:
-      - baste chicken with tare, cook 3 mins
-      - flip and brush with tare, cook 3 mins
-      - flip again, baste again, cook 30s
+      - step: baste chicken with tare, cook 3 mins
+        t_minus: 7
+      - step: flip and brush with tare, cook 3 mins
+        t_minus: 4
+      - step: flip again, baste again, cook 30s
+        t_minus: 1

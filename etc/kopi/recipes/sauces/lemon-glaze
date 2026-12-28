@@ -18,6 +18,9 @@ ingredients:
   - item: cold water
     mass: 40
 steps:
-  - bring to boil
-  - simmer for at least 30 mins
-  - strain
+  - step: bring to boil
+    t_minus: 40
+  - step: simmer for at least 30 mins
+    t_minus: 35
+  - step: strain
+    t_minus: 5

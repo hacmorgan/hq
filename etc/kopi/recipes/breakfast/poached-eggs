@@ -37,16 +37,21 @@ ingredients:
 components:
   - name: stage 1 — temperature bath (control freak)
     steps:
-      - set the Control Freak to 63°C, pot of water, probe in, lid on
-      - once it's holding temp, lower the eggs in whole and unbroken
+      - step: set the Control Freak to 63°C, pot of water, probe in, lid on
+        t_minus: 75
+      - step: once it's holding temp, lower the eggs in whole and unbroken
+        t_minus: 45
       - 40 mins
       - lid stays on, no stirring, nothing to do
   - name: stage 2 — poach
     steps:
-      - second pan of water with a splash of cider vinegar, brought to a shimmer — moving but not simmering, no rolling bubbles
-      - crack each bath egg gently into the shimmering water
+      - step: second pan of water with a splash of cider vinegar, brought to a shimmer — moving but not simmering, no rolling bubbles
+        t_minus: 8
+      - step: crack each bath egg gently into the shimmering water
+        t_minus: 3
       - 2 mins
-      - lift out with a slotted spoon, drain on paper towel
+      - step: lift out with a slotted spoon, drain on paper towel
+        t_minus: 0
   - name: service (make-ahead / batch)
     steps:
       - after stage 1, cool the eggs before cracking them

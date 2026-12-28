@@ -1,5 +1,9 @@
 steps:
-  - cut into wedges
-  - cook in 180°C pan until browned edges
-  - add butter (25g / 1 tiny block per wedge), a few spoons of water, and a sprinkle of salt to pan
-  - put in 120°C oven uncovered for 1h 25min, turning every 20 mins
+  - step: cut into wedges
+    t_minus: 105
+  - step: cook in 180°C pan until browned edges
+    t_minus: 95
+  - step: add butter (25g / 1 tiny block per wedge), a few spoons of water, and a sprinkle of salt to pan
+    t_minus: 90
+  - step: put in 120°C oven uncovered for 1h 25min, turning every 20 mins
+    t_minus: 85
