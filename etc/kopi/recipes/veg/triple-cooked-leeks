@@ -37,6 +37,8 @@ components:
       - step: drop the blackened leaves into the neutral oil while the leeks are still hot
         t_minus: 1650
       - step: leave to infuse for 24 hours
+        substeps:
+          - short on time — hold the oil at 70°C for the first hour (control freak, probe in the oil), then off the heat. warm extracts faster; much hotter and it starts frying the greens and turning bitter
         t_minus: 1650
   - name: confit
     steps:
@@ -47,7 +49,7 @@ components:
       - step: cover with tin foil and into the oven at 140°C for 3 hours
         t_minus: 195
       - done when translucent and completely soft
-      - step: remove from the oil and char the outside for that final hit of flavour — grill, or a hot cast iron pan
+      - step: remove from the oil and char the outside for that final hit of flavour — blowtorch, or under the grill, or a hot cast iron pan
         t_minus: 15
   - name: leek mayo
     ingredients:
@@ -79,7 +81,7 @@ components:
         note: for frying
       - item: salt
     steps:
-      - step: shallots into cold oil, bring up over medium heat, stirring, until golden — ~10-15 mins
+      - step: shallots into cold oil, set to 140°C (probe in the oil), stirring, until light golden — ~10-15 mins. the bubbling slows as they dry out; that's when they colour fast
         t_minus: 20
       - step: lift out onto paper towel as soon as they're golden, they keep darkening. salt
         t_minus: 5
