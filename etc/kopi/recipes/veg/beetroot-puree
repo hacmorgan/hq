@@ -1,11 +1,17 @@
 steps:
-  - boil beets with skin on for a long time
-  - while hot pull skins off
-  - chop fine
-  - sautee shallots in a hot pan
+  - step: boil beets with skin on for a long time
+    t_minus: 150
+  - step: while hot pull skins off
+    t_minus: 75
+  - step: chop fine
+    t_minus: 65
+  - step: sautee shallots in a hot pan
+    t_minus: 55
   - add beetroot
   - add touch of port or red wine
   - add a small touch of sherry vinegar
   - add a ladle of water from the beetroot boiling pot
-  - cook under cartouche until very soft
-  - blitz
+  - step: cook under cartouche until very soft
+    t_minus: 35
+  - step: blitz
+    t_minus: 5

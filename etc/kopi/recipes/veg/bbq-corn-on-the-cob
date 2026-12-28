@@ -4,23 +4,34 @@ notes: |
 components:
   - name: in husk (juicier, recommended for supermarket corn)
     steps:
-      - soak ears in water for 10-15 mins
-      - bbq to medium-high
-      - place on grates as-is, turn every 5 mins for 20-25 mins
+      - step: soak ears in water for 10-15 mins
+        t_minus: 55
+      - step: bbq to medium-high
+        t_minus: 45
+      - step: place on grates as-is, turn every 5 mins for 20-25 mins
+        t_minus: 28
       - husk should be well charred
-      - peel back husk and silks, finish direct on grates for 1-2 mins for colour
-      - butter and salt to serve
+      - step: peel back husk and silks, finish direct on grates for 1-2 mins for colour
+        t_minus: 3
+      - step: butter and salt to serve
+        t_minus: 0
   - name: husked (more char, more caramelisation)
     steps:
-      - peel husk and silks off
+      - step: peel husk and silks off
+        t_minus: 30
       - brush with oil or butter, salt
-      - bbq to medium-high
-      - place direct on grates, turn every 2-3 mins for 10 mins total
-      - butter and season to serve
+      - step: bbq to medium-high
+        t_minus: 20
+      - step: place direct on grates, turn every 2-3 mins for 10 mins total
+        t_minus: 10
+      - step: butter and season to serve
+        t_minus: 0
   - name: topping
     steps:
-      - cut kernels off cob
+      - step: cut kernels off cob
+        t_minus: 15
       - crumble feta over kernels
       - add thinly sliced spring onion and finely diced red onion
       - season with salt and pepper
-      - toss and serve as a salad or spoon over the cob
+      - step: toss and serve as a salad or spoon over the cob
+        t_minus: 0

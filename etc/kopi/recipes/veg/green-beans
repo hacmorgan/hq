@@ -1,6 +1,10 @@
 steps:
-  - chop ends off beans and cut into bite-sized pieces
-  - pan to 200°C
-  - sear beans in 1.5 tbsp oil for 2.5 mins, tossing every 30s after 1 min
+  - step: chop ends off beans and cut into bite-sized pieces
+    t_minus: 15
+  - step: pan to 200°C
+    t_minus: 10
+  - step: sear beans in 1.5 tbsp oil for 2.5 mins, tossing every 30s after 1 min
+    t_minus: 8
   - pan down to 150°C
-  - add onion then garlic & ginger, cook for 1 min
+  - step: add onion then garlic & ginger, cook for 1 min
+    t_minus: 3

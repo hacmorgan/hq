@@ -11,12 +11,16 @@ ingredients:
   - item: butter
     note: to finish
 steps:
-  - slice garlic (3 cloves)
+  - step: slice garlic (3 cloves)
+    t_minus: 12
   - cook at low temp in oil
-  - add spinach
+  - step: add spinach
+    t_minus: 7
   - season with salt and pepper
   - turn over a few times to coat
-  - lid on to wilt
+  - step: lid on to wilt
+    t_minus: 5
   - turn periodically to prevent burning
   - remove lid to dry out
-  - add butter to finish
+  - step: add butter to finish
+    t_minus: 0

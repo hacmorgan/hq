@@ -60,7 +60,9 @@ Each ingredient is a block-style mapping (one field per line, **not** flow `{ }`
   chicken itself as an ingredient (`item: chicken`, `mass: 500`, `basis: true`), then the
   spices.
 - **Omit `basis` entirely** for recipes with no determining ingredient (pure procedures,
-  pure ratios, fixed batches). The UI then shows no scaling input.
+  pure ratios, fixed batches). The UI then scales by the first ingredient with an amount,
+  and any ingredient with a mass or qty can be picked to scale by instead (the ▾ in the
+  amount box). `basis` only sets the default.
 
 ## Step entry
 
@@ -74,6 +76,40 @@ Each ingredient is a block-style mapping (one field per line, **not** flow `{ }`
 ```
 
 - Keep temperatures, times, and technique in the step text, e.g. `bake at 180°C for 40 mins`.
+
+### Timing: `t_minus`
+
+A step may carry `t_minus`: an integer number of **minutes before the dish is finished
+(ready to serve) at which the step starts**. It lets recipes cooked together be merged into
+one timeline. A step carrying it is a mapping (`step` holds the text); unannotated steps stay
+plain strings.
+
+```yaml
+steps:
+  - prick potatoes                       # unannotated steps stay plain strings
+  - step: bake on a tray of salt at 180°C for about 45 mins
+    t_minus: 75
+  - step: do windowpane translucency test
+    t_minus: 30
+    substeps:                            # existing substeps stay as they are
+      - if it tears, knead 2-3 mins, rest 10 mins, repeat
+```
+
+- Count from the end of the whole recipe, across components: the first step of a 24 hr
+  infusion is ~1440+, and the final plating step is 0-5.
+- In a recipe with `variants`, each variant has its own timeline. Steps in shared components
+  count back from that variant's finish; if a shared component's timing really depends on the
+  variant, use the default (first) variant's.
+- Use the times stated in the recipe (bake 45 mins, rest 20 mins, fridge 12-24 hrs → pick a
+  sensible middle like 18 hrs), plus realistic estimates for unstated prep. Round to sensible
+  numbers: 5s under an hour, 15s or 30s beyond.
+- **Only where it makes sense.** Annotate the steps that anchor the timeline: starts of long
+  waits, oven in/out, things that must happen at a time. Steps in between can stay plain
+  strings; they are placed after the previous annotated step. Leave out recipes where timing
+  is meaningless: pure ratios, drinks made in a minute, spice mixes, reference notes.
+- Within a component, values are non-increasing in reading order. Parallel components (a
+  sauce made while the meat cooks) each run on their own clock back from the finish, so a
+  later component may start with a larger value than the previous one ended on.
 
 ## Notes
 

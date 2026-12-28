@@ -53,6 +53,7 @@ sections.
 - Terse, imperative steps; lowercase preferred but not rigidly enforced
 - Temperatures in °C, kept inline in the step text — e.g. `bake at 180°C for 40 mins`
 - Block style, one field per line — **not** flow `{ }` style
+- New recipes should carry `t_minus` (minutes before the dish is finished) on their anchor steps — starts of long waits, oven in/out, timed holds — unless timing is meaningless (ratios, drinks, spice mixes). See `RECIPE_FORMAT.md`.
 - **Alternative whole methods go in `variants`**, one entry each (the default included, named
   and first) — not in a component called "variant — …". See `RECIPE_FORMAT.md`.
 - **Lose nothing.** Every quantity, temperature, time, note, substitution, and variant must

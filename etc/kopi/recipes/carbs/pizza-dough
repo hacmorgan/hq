@@ -32,7 +32,8 @@ components:
   - variants: here
   - name: stretch
     steps:
-      - flour the bench generously. dust the peel with semolina, or flour if that's all you have — semolina rolls like ball bearings and the pizza launches far more reliably
+      - step: flour the bench generously. dust the peel with semolina, or flour if that's all you have — semolina rolls like ball bearings and the pizza launches far more reliably
+        t_minus: 45
       - turn a ball out top side down onto the flour, flour the top
       - press from the centre outward with your fingertips, leaving a 1-2cm rim untouched — that rim is where the gas is, pressing it is what makes a flat crust
       - pick it up and stretch over your knuckles, rotating, letting gravity do it. stop at 28-30cm
@@ -40,7 +41,8 @@ components:
       - if it keeps springing back, leave it 10 mins and come back. it's not ready, forcing it tears it
   - name: bake
     steps:
-      - stone or steel on the top-third shelf, oven as hot as it goes (250-280°C), preheat a full 45-60 mins. a half-heated stone is the usual reason for a pale, soft base
+      - step: stone or steel on the top-third shelf, oven as hot as it goes (250-280°C), preheat a full 45-60 mins. a half-heated stone is the usual reason for a pale, soft base
+        t_minus: 90
       - no stone or steel — the upturned cast iron dutch oven, preheated in the oven the same way. iron soaks up heat and dumps it into the base like a stone does
       - step: the pot's base is only ~22-26cm across, so
         substeps:
@@ -50,7 +52,8 @@ components:
       - failing that, an upturned heavy baking tray, preheated the same way. much less heat in it than iron, but still far better than a cold tray — pizza that goes in on a cold tray comes out with a pale, soft base
       - top sparingly and quickly once the base is on the peel. a pizza that sits topped glues itself to the peel. give it a shake before the oven — if it doesn't slide, lift the edge and toss in more semolina
       - launch with a short sharp jerk back, not a slow slide
-      - steel ~5-7 mins, stone or pot ~7-10 mins, until the rim is well coloured and the base is spotted dark underneath
+      - step: steel ~5-7 mins, stone or pot ~7-10 mins, until the rim is well coloured and the base is spotted dark underneath
+        t_minus: 35
       - if the base is done but the top is pale, switch to the grill for the last 1-2 mins. watch it
       - let the stone recover 5 mins between pizzas, and switch back from grill to bake if you used it
 variants:
@@ -81,18 +84,27 @@ variants:
     components:
       - name: dough (the day before)
         steps:
-          - flour and yeast in the kitchenaid bowl, whisk to combine
+          - step: flour and yeast in the kitchenaid bowl, whisk to combine
+            t_minus: 1770
           - add water, dough hook speed 1 until no dry flour, ~1 min
-          - rest 20 mins covered. the flour hydrates and the gluten starts on its own, so the knead is shorter
-          - add salt and olive oil, knead speed 2 for 6-8 mins until smooth and it clears the sides. doesn't need a full windowpane — the long ferment finishes developing it
-          - rest covered at room temp 1 hr
-          - divide into 4 (~210g), ball each tight by tucking the edges under and dragging it towards you on the bench
-          - into individual lightly oiled lidded containers, or spaced well apart on an oiled tray under cling film — they spread and roughly double over the ferment, and stuck-together balls tear when separated
-          - fridge 24 hrs. fine anywhere from 18 to 72 hrs; past 48 drop the yeast (see ingredient note)
+          - step: rest 20 mins covered. the flour hydrates and the gluten starts on its own, so the knead is shorter
+            t_minus: 1740
+          - step: add salt and olive oil, knead speed 2 for 6-8 mins until smooth and it clears the sides. doesn't need a full windowpane — the long ferment finishes developing it
+            t_minus: 1725
+          - step: rest covered at room temp 1 hr
+            t_minus: 1710
+          - step: divide into 4 (~210g), ball each tight by tucking the edges under and dragging it towards you on the bench
+            t_minus: 1650
+          - step: into individual lightly oiled lidded containers, or spaced well apart on an oiled tray under cling film — they spread and roughly double over the ferment, and stuck-together balls tear when separated
+            t_minus: 1635
+          - step: fridge 24 hrs. fine anywhere from 18 to 72 hrs; past 48 drop the yeast (see ingredient note)
+            t_minus: 1620
       - name: on the day
         steps:
-          - out of the fridge 2-3 hrs before baking, still covered. it needs to come to room temp and puff — poke test before stretching (see notes)
-          - start the oven preheat about an hour before you plan to bake
+          - step: out of the fridge 2-3 hrs before baking, still covered. it needs to come to room temp and puff — poke test before stretching (see notes)
+            t_minus: 180
+          - step: start the oven preheat about an hour before you plan to bake
+            t_minus: 90
   - name: same day (4-6 hrs)
     ingredients:
       - item: bread flour
@@ -124,14 +136,21 @@ variants:
       - item: neutral oil
         note: for oiling the bowl and containers
     steps:
-      - flour and yeast in the kitchenaid bowl, whisk to combine. dissolve the honey in the water if using
+      - step: flour and yeast in the kitchenaid bowl, whisk to combine. dissolve the honey in the water if using
+        t_minus: 360
       - add water, dough hook speed 1 until no dry flour, ~1 min
-      - rest 20 mins covered
-      - add salt and olive oil, knead speed 2 for 8-10 mins until smooth, elastic and it clears the sides. longer than the cold-ferment version — there's no time doing the work for you here
-      - into a lightly oiled bowl, covered, room temp 2 hrs until ~1.5×
-      - divide into 4 (~210g) and ball as in the default
-      - onto an oiled tray, well spaced, covered. proof 2-3 hrs until puffy and roughly doubled, poke test
-      - preheat the oven an hour before the balls are ready
+      - step: rest 20 mins covered
+        t_minus: 345
+      - step: add salt and olive oil, knead speed 2 for 8-10 mins until smooth, elastic and it clears the sides. longer than the cold-ferment version — there's no time doing the work for you here
+        t_minus: 330
+      - step: into a lightly oiled bowl, covered, room temp 2 hrs until ~1.5×
+        t_minus: 315
+      - step: divide into 4 (~210g) and ball as in the default
+        t_minus: 195
+      - step: onto an oiled tray, well spaced, covered. proof 2-3 hrs until puffy and roughly doubled, poke test
+        t_minus: 180
+      - step: preheat the oven an hour before the balls are ready
+        t_minus: 90
     notes: |
       Starting in the morning for dinner: halve the yeast (1.25g) and give it ~8 hrs at room
       temp, balling at about the halfway mark. Noticeably closer to the cold-ferment flavour

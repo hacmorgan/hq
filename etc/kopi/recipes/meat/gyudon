@@ -48,11 +48,18 @@ ingredients:
   - pink pickled ginger
   - sesame seeds
 steps:
-  - soft-boil an egg for exactly 6 mins, shock in ice water 1-2 mins, then peel and set aside
-  - bring water to a simmer and whisk in dashi powder, soy sauce, mirin and sake
+  - step: soft-boil an egg for exactly 6 mins, shock in ice water 1-2 mins, then peel and set aside
+    t_minus: 25
+  - step: bring water to a simmer and whisk in dashi powder, soy sauce, mirin and sake
+    t_minus: 20
   - grate in garlic and ginger, keep at a very gentle simmer (no salt needed — dashi has it)
-  - add sliced onion and cook over low-medium heat for 4-5 mins until soft and translucent
-  - add the paper-thin beef in a single layer and poach 2-3 mins until just cooked; add a splash of water if dry
-  - slice the spring onion whites on an angle and fold through the beef; taste and adjust salt, then heat off
-  - serve over rice, ladling over plenty of broth
-  - top with the halved soft-boiled egg, pink pickled ginger, spring onion greens and sesame seeds
+  - step: add sliced onion and cook over low-medium heat for 4-5 mins until soft and translucent
+    t_minus: 15
+  - step: add the paper-thin beef in a single layer and poach 2-3 mins until just cooked; add a splash of water if dry
+    t_minus: 8
+  - step: slice the spring onion whites on an angle and fold through the beef; taste and adjust salt, then heat off
+    t_minus: 5
+  - step: serve over rice, ladling over plenty of broth
+    t_minus: 0
+  - step: top with the halved soft-boiled egg, pink pickled ginger, spring onion greens and sesame seeds
+    t_minus: 0

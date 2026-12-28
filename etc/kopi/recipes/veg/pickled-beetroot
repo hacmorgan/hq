@@ -14,7 +14,11 @@ components:
       - item: sugar
         mass: 75
 steps:
-  - peel & slice beetroots & place in jar
-  - boil pickling liquid
-  - pour boiling pickling liquid over beetroots
-  - once room temp, store in fridge
+  - step: peel & slice beetroots & place in jar
+    t_minus: 45
+  - step: boil pickling liquid
+    t_minus: 35
+  - step: pour boiling pickling liquid over beetroots
+    t_minus: 30
+  - step: once room temp, store in fridge
+    t_minus: 0

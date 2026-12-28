@@ -18,18 +18,26 @@ components:
         note: light dusting between layers for extra bind; too much goes gummy
       - salt
     steps:
-      - peel potatoes (do not wash) and slice lengthwise on a mandolin, very thin (almost see-through)
+      - step: peel potatoes (do not wash) and slice lengthwise on a mandolin, very thin (almost see-through)
+        t_minus: 600
       - line a mould with greaseproof paper
-      - layer the slices all the same direction, for structural integrity
+      - step: layer the slices all the same direction, for structural integrity
+        t_minus: 585
       - lightly salt and lightly dust corn flour layer by layer through a sieve
       - prick all over
-      - warm the fat to ~110°C and pour over so it soaks into the middle, not just the sides
+      - step: warm the fat to ~110°C and pour over so it soaks into the middle, not just the sides
+        t_minus: 565
       - cover the top with parchment and press down with something (not full weight as below)
-      - bake at 120°C for ~3 hours (too hot caramelises the top before the inside cooks; too cold takes 5-6 hrs. original recommendation 140 but lower temp is to suit our overly hot oven)
-      - check done — a knife through the paper meets no resistance
-      - press with a weight (couple of pints of milk / big bottle of oil) and chill in the fridge 5-6 hours
-      - portion into chunky chip shapes
-      - fry in neutral oil at 180°C for ~5 mins, moving so they don't stick to the bottom
+      - step: bake at 120°C for ~3 hours (too hot caramelises the top before the inside cooks; too cold takes 5-6 hrs. original recommendation 140 but lower temp is to suit our overly hot oven)
+        t_minus: 540
+      - step: check done — a knife through the paper meets no resistance
+        t_minus: 360
+      - step: press with a weight (couple of pints of milk / big bottle of oil) and chill in the fridge 5-6 hours
+        t_minus: 345
+      - step: portion into chunky chip shapes
+        t_minus: 15
+      - step: fry in neutral oil at 180°C for ~5 mins, moving so they don't stick to the bottom
+        t_minus: 10
       - season with fine salt straight out of the fryer (mix is already salted, go light)
   - name: cheese & bacon sauce
     ingredients:
@@ -52,9 +60,14 @@ components:
       - item: bacon
         note: cut into lardons
     steps:
-      - whisk eggs, yolks, water, cream and paprika together
-      - cook over a bain-marie (water lightly simmering), whisking constantly, up to 75°C until custard-like
-      - grate in red Leicester finely, then add American cheese and turn the heat off; keep warm to melt in
-      - stir (switch off the whisk — don't incorporate air) until glossy
+      - step: whisk eggs, yolks, water, cream and paprika together
+        t_minus: 40
+      - step: cook over a bain-marie (water lightly simmering), whisking constantly, up to 75°C until custard-like
+        t_minus: 35
+      - step: grate in red Leicester finely, then add American cheese and turn the heat off; keep warm to melt in
+        t_minus: 20
+      - step: stir (switch off the whisk — don't incorporate air) until glossy
+        t_minus: 10
       - season with salt and stir in Dijon
-      - fry bacon lardons and scatter over the top to serve
+      - step: fry bacon lardons and scatter over the top to serve
+        t_minus: 0

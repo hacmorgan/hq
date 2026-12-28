@@ -25,9 +25,12 @@ components:
         qty: 1
         unit: tbsp
     steps:
-      - mix all ingredients
-      - cut chicken into strips, add to bowl and mix well
-      - refrigerate for 30 minutes
+      - step: mix all ingredients
+        t_minus: 70
+      - step: cut chicken into strips, add to bowl and mix well
+        t_minus: 65
+      - step: refrigerate for 30 minutes
+        t_minus: 60
   - name: poach
     ingredients:
       - item: water
@@ -39,8 +42,10 @@ components:
         qty: 1
         unit: tbsp
     steps:
-      - bring water and oil to a boil in wok or wide frying pan
-      - tip in chicken and stir continuously for less than 1 minute until all pieces look white
+      - step: bring water and oil to a boil in wok or wide frying pan
+        t_minus: 30
+      - step: tip in chicken and stir continuously for less than 1 minute until all pieces look white
+        t_minus: 25
       - tip chicken and liquid through colander and shake
       - refrigerate if not cooking straight away
   - name: starch slurry (for texture)
@@ -71,14 +76,18 @@ components:
       - item: spring onions
         note: sliced & slivered (white and green)
     steps:
-      - dry toast coarsely ground black pepper at 160°C
+      - step: dry toast coarsely ground black pepper at 160°C
+        t_minus: 20
       - add decent amount of oil
-      - add lots garlic and slow caramelise
-      - once moisture gone, temp up to 180°C and add velvet chicken
+      - step: add lots garlic and slow caramelise
+        t_minus: 15
+      - step: once moisture gone, temp up to 180°C and add velvet chicken
+        t_minus: 5
       - keep meat moving, add rice wine vinegar to deglaze
       - add lemon syrup
       - add starch water to desired consistency
-      - add spring onions
+      - step: add spring onions
+        t_minus: 0
 notes: |
   Cook with lemon glaze (start that first).
   Make rice separately.

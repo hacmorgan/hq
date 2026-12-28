@@ -11,11 +11,14 @@ components:
         qty: 15
         unit: part
     steps:
-      - add butter to pan and melt
-      - heat on low and incorporate flour until wet sand consistency
+      - step: add butter to pan and melt
+        t_minus: 25
+      - step: heat on low and incorporate flour until wet sand consistency
+        t_minus: 20
       - take roux off stove
       - heat chicken stock
-      - gradually incorporate stock into roux
+      - step: gradually incorporate stock into roux
+        t_minus: 10
   - name: sauce supreme
     notes: |
       Make veloute base, then add:

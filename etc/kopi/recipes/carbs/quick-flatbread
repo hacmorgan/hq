@@ -9,9 +9,14 @@ ingredients:
     qty: 0.5
     unit: tsp
 steps:
-  - melt butter and milk in a pot
+  - step: melt butter and milk in a pot
+    t_minus: 85
   - mix flour with salt in a bowl and add milk and butter
-  - knead 2 mins
-  - wrap in glad wrap and leave for 30 mins
-  - cut into 6 pieces and roll into rounds
-  - cook in seasoned pan
+  - step: knead 2 mins
+    t_minus: 70
+  - step: wrap in glad wrap and leave for 30 mins
+    t_minus: 60
+  - step: cut into 6 pieces and roll into rounds
+    t_minus: 30
+  - step: cook in seasoned pan
+    t_minus: 15

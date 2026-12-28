@@ -9,10 +9,14 @@ ingredients:
   - item: other seasonings
     note: unspecified by the source beyond "other seasonings" — see the reference marinade below for a filled-in guess
 steps:
-  - combine soy sauce, hoisin sauce, five spice powder and the other seasonings into a marinade
-  - add the pork shoulder, marinate a few hours up to overnight for best results
-  - air fry, flipping and basting twice, until cooked through with a slight char
-  - serve with rice and yu choy (or another Chinese green) — "you chou" in the auto-captions, almost certainly yu choy/choy sum
+  - step: combine soy sauce, hoisin sauce, five spice powder and the other seasonings into a marinade
+    t_minus: 525
+  - step: add the pork shoulder, marinate a few hours up to overnight for best results
+    t_minus: 510
+  - step: air fry, flipping and basting twice, until cooked through with a slight char
+    t_minus: 20
+  - step: serve with rice and yu choy (or another Chinese green) — "you chou" in the auto-captions, almost certainly yu choy/choy sum
+    t_minus: 0
 components:
   - name: reference marinade (not from the source — a typical char siu ratio, filled in so this is actually cookable; tune to taste)
     ingredients:
@@ -52,23 +56,31 @@ components:
         optional: true
         note: traditional source of the classic red colour — a drop of red food colouring is the common shortcut, both purely cosmetic
     steps:
-      - whisk everything but the pork together into a marinade
+      - step: whisk everything but the pork together into a marinade
+        t_minus: 525
       - reserve a couple of tablespoons of the marinade, untouched by raw meat, for basting later — or plan to boil the used portion briefly before it touches the pork again
-      - add the pork, turn to coat, marinate 4 hrs to overnight in the fridge, turning occasionally
+      - step: add the pork, turn to coat, marinate 4 hrs to overnight in the fridge, turning occasionally
+        t_minus: 510
   - name: procedure (air fryer)
     steps:
-      - air fryer to 190°C
-      - cook ~20 mins total, flipping and basting with the reserved marinade at roughly the 7 and 14 min marks — matches the source's "flip and baste twice"
+      - step: air fryer to 190°C
+        t_minus: 25
+      - step: cook ~20 mins total, flipping and basting with the reserved marinade at roughly the 7 and 14 min marks — matches the source's "flip and baste twice"
+        t_minus: 20
       - watch the last few minutes closely — the sugar in the marinade catches fast in an air fryer's concentrated heat, so drop the temperature if it's colouring faster than it's cooking through
-      - rest a few mins, slice, serve with rice and steamed yu choy or choy sum
+      - step: rest a few mins, slice, serve with rice and steamed yu choy or choy sum
+        t_minus: 5
   - name: procedure (oven, wire rack)
     steps:
-      - oven to 200-210°C fan-forced — hotter than the air fryer figure above, see notes for why
+      - step: oven to 200-210°C fan-forced — hotter than the air fryer figure above, see notes for why
+        t_minus: 40
       - wire rack over a foil-lined tray, strips spread with gaps between them for airflow underneath as well as over
-      - bake ~25-30 mins for strips around 2cm thick, flipping and basting with the reserved marinade at roughly a third and two-thirds of the way through rather than fixed clock minutes — oven runtimes vary more than an air fryer's
+      - step: bake ~25-30 mins for strips around 2cm thick, flipping and basting with the reserved marinade at roughly a third and two-thirds of the way through rather than fixed clock minutes — oven runtimes vary more than an air fryer's
+        t_minus: 30
       - go by colour and a probe (aim for the low-to-mid 60s°C core) rather than the clock, same as the air fryer version — thickness drives the time far more than weight does
       - if it's cooked through but hasn't caught the char the source describes, finish under a hot grill/broiler for 1-2 mins a side with a final baste — this is what recovers the concentrated blast an air fryer gives for free
-      - rest a few mins, slice, serve with rice and steamed yu choy or choy sum
+      - step: rest a few mins, slice, serve with rice and steamed yu choy or choy sum
+        t_minus: 5
 notes: |
   Source is a 30-second reel with no written recipe attached — the caption is a
   "comment 'recipe' and I'll send you the link" hook, so the actual quantities live behind

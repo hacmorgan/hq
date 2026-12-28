@@ -29,18 +29,26 @@ components:
         mass: 500
         note: enough to cover the whites later
     steps:
-      - cut off the root, then separate the white part from the green part
+      - step: cut off the root, then separate the white part from the green part
+        t_minus: 1680
       - set the white parts aside for later (fridge, wrapped)
-      - char the green parts on a grill until blackened, or in a dry cast iron pan
-      - drop the blackened leaves into the neutral oil while the leeks are still hot
-      - leave to infuse for 24 hours
+      - step: char the green parts on a grill until blackened, or in a dry cast iron pan
+        t_minus: 1665
+      - step: drop the blackened leaves into the neutral oil while the leeks are still hot
+        t_minus: 1650
+      - step: leave to infuse for 24 hours
+        t_minus: 1650
   - name: confit
     steps:
-      - strain out the burnt leeks
-      - pour the smoked leek oil over the leek stems in a snug dish, keeping back ~160g for the mayo
-      - cover with tin foil and into the oven at 140°C for 3 hours
+      - step: strain out the burnt leeks
+        t_minus: 210
+      - step: pour the smoked leek oil over the leek stems in a snug dish, keeping back ~160g for the mayo
+        t_minus: 205
+      - step: cover with tin foil and into the oven at 140°C for 3 hours
+        t_minus: 195
       - done when translucent and completely soft
-      - remove from the oil and char the outside for that final hit of flavour — grill, or a hot cast iron pan
+      - step: remove from the oil and char the outside for that final hit of flavour — grill, or a hot cast iron pan
+        t_minus: 15
   - name: leek mayo
     ingredients:
       - item: egg yolk
@@ -57,8 +65,10 @@ components:
         mass: 160
         note: from the infusion, before the confit
     steps:
-      - yolk, dijon and salt in a tall jug, immersion blender down on the yolk
-      - stream in the leek oil slowly until it takes, then the lemon juice
+      - step: yolk, dijon and salt in a tall jug, immersion blender down on the yolk
+        t_minus: 30
+      - step: stream in the leek oil slowly until it takes, then the lemon juice
+        t_minus: 25
   - name: crispy shallots
     ingredients:
       - item: shallots
@@ -69,8 +79,11 @@ components:
         note: for frying
       - item: salt
     steps:
-      - shallots into cold oil, bring up over medium heat, stirring, until golden — ~10-15 mins
-      - lift out onto paper towel as soon as they're golden, they keep darkening. salt
+      - step: shallots into cold oil, bring up over medium heat, stirring, until golden — ~10-15 mins
+        t_minus: 20
+      - step: lift out onto paper towel as soon as they're golden, they keep darkening. salt
+        t_minus: 5
   - name: to serve
     steps:
-      - top the leeks with the leek mayo and sprinkle over the crispy shallots
+      - step: top the leeks with the leek mayo and sprinkle over the crispy shallots
+        t_minus: 0

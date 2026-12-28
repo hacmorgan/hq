@@ -56,16 +56,23 @@ components:
       curdle the cheese after it leaves the burner; give it a full minute off, or tip into a
       warmed bowl.
     steps:
-      - boil the pasta in lightly salted water, using less water than usual — a smaller volume goes far starchier, and starch is what stabilises the emulsion
+      - step: boil the pasta in lightly salted water, using less water than usual — a smaller volume goes far starchier, and starch is what stabilises the emulsion
+        t_minus: 15
       - ladle out a mug of pasta water and let it cool to ~70°C, a minute or two. use a thermometer the first few times to calibrate what that looks like
-      - toast and bloom the pepper (above) while the pasta cooks
-      - grate the pecorino into a bowl and add the 70°C water a splash at a time, stirring to a smooth paste the consistency of thick cream
+      - step: toast and bloom the pepper (above) while the pasta cooks
+        t_minus: 12
+      - step: grate the pecorino into a bowl and add the 70°C water a splash at a time, stirring to a smooth paste the consistency of thick cream
+        t_minus: 10
       - if it's grainy now it will be grainy on the plate — work it smooth before the pasta goes near it
-      - drain the pasta just shy of al dente, add to the bloomed-pepper pan with a ladle of water, toss over medium 30-60 secs to finish it and reduce the water to syrupy
-      - take the pan off the heat and wait ~30 secs to drop to 65-70°C
-      - add the cheese paste and stir vigorously with two forks, tossing and lifting, until glossy and coating every strand. keep going past the point it looks done
+      - step: drain the pasta just shy of al dente, add to the bloomed-pepper pan with a ladle of water, toss over medium 30-60 secs to finish it and reduce the water to syrupy
+        t_minus: 5
+      - step: take the pan off the heat and wait ~30 secs to drop to 65-70°C
+        t_minus: 3
+      - step: add the cheese paste and stir vigorously with two forks, tossing and lifting, until glossy and coating every strand. keep going past the point it looks done
+        t_minus: 2
       - loosen with pasta water if it tightens. never return it to the flame to thicken — that's how it splits
-      - serve immediately in warmed bowls with more pepper. it tightens as it cools and there's no rescuing it
+      - step: serve immediately in warmed bowls with more pepper. it tightens as it cools and there's no rescuing it
+        t_minus: 0
   - name: temperature-controlled pan (breville control freak)
     notes: |
       Removes the one thing that makes this dish hard. The failure is heat overshoot at the cheese

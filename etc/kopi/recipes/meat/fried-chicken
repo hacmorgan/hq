@@ -39,14 +39,22 @@ components:
     notes: |
       Marinate for 12 hours.
     steps:
-      - make dredge from flour, potato starch, cornflour, MSG, baking soda, salt, black pepper, white pepper
-      - make wet dredge from dry dredge and whole eggs
-      - make marinade from dry dredge, kombu dashi poder, pun chun, Dijon mustard, rice wine vinegar
-      - marinate for 12 hours
-      - place marinated chicken into dry dredge
+      - step: make dredge from flour, potato starch, cornflour, MSG, baking soda, salt, black pepper, white pepper
+        t_minus: 780
+      - step: make wet dredge from dry dredge and whole eggs
+        t_minus: 765
+      - step: make marinade from dry dredge, kombu dashi poder, pun chun, Dijon mustard, rice wine vinegar
+        t_minus: 765
+      - step: marinate for 12 hours
+        t_minus: 750
+      - step: place marinated chicken into dry dredge
+        t_minus: 30
       - toss in dry dredge 60 times
       - jolt, turn upside down, jolt again (to dislodge useless bits)
-      - coat in wet dredge and let drain for a sec
-      - into another dry dredge and toss another 60 times
+      - step: coat in wet dredge and let drain for a sec
+        t_minus: 25
+      - step: into another dry dredge and toss another 60 times
+        t_minus: 20
       - another round of jolts
-      - fry in 180°C oil for 5 mins
+      - step: fry in 180°C oil for 5 mins
+        t_minus: 5

@@ -7,10 +7,14 @@ ingredients:
   - item: fresh pepper
     note: finer cracked, to finish
 steps:
-  - in steak pan, after searing steak, add butter and coarse peppercorns
+  - step: in steak pan, after searing steak, add butter and coarse peppercorns
+    t_minus: 10
   - toast pepper for a bit
-  - add brandy
+  - step: add brandy
+    t_minus: 8
   - flambe & reduce
-  - add cream
+  - step: add cream
+    t_minus: 4
   - reduce again
-  - fresh (finer cracked) pepper to finish
+  - step: fresh (finer cracked) pepper to finish
+    t_minus: 0

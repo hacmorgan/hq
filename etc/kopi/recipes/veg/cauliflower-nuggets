@@ -30,6 +30,8 @@ components:
         note: 50:50 black:white mix
   - name: cooking
     steps:
-      - double dredge florets in pun chun marinade then dry dredge
-      - fry at 150°C for a few mins until golden brown
+      - step: double dredge florets in pun chun marinade then dry dredge
+        t_minus: 15
+      - step: fry at 150°C for a few mins until golden brown
+        t_minus: 5
       - serve with cauliflower yoghurt

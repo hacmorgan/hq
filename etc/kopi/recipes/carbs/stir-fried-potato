@@ -65,15 +65,22 @@ components:
       - item: furikake
         mass: 2
 steps:
-  - chop potato into 2cm cubes
+  - step: chop potato into 2cm cubes
+    t_minus: 45
   - step: boil for 5 mins until just tender and knife goes in easy
+    t_minus: 40
     substeps:
       - still needs to survive frying
-  - leave tatos on drying rack to dry
-  - get high temp oil shimmering in pan (180°C) (try 200)
-  - stir fry about 4 mins until brown spots on potatoes
-  - clear a space in the centre of the pan and add garlic, spring onions, sesame seeds, and spice mix. Stir fry for 15 seconds
+  - step: leave tatos on drying rack to dry
+    t_minus: 30
+  - step: get high temp oil shimmering in pan (180°C) (try 200)
+    t_minus: 12
+  - step: stir fry about 4 mins until brown spots on potatoes
+    t_minus: 10
+  - step: clear a space in the centre of the pan and add garlic, spring onions, sesame seeds, and spice mix. Stir fry for 15 seconds
+    t_minus: 3
   - toss everything for another 15 seconds
-  - season with more salt as required
+  - step: season with more salt as required
+    t_minus: 0
 notes: |
   Choose one spice mix: western (rosemary & peppers), chinese (toasted sichuan & fennel), or jap (togarashi & furikake).

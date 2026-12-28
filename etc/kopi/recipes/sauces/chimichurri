@@ -30,10 +30,12 @@ ingredients:
     unit: cup
     note: 125 ml
 steps:
-  - place all ingredients except oil in a food processor
+  - step: place all ingredients except oil in a food processor
+    t_minus: 75
   - whizz until parsley is finely chopped, but not pureed (or chop parsley by hand)
   - transfer into a small bowl, add oil, gently stir
-  - set aside for 1 hour before use, overnight is even better
+  - step: set aside for 1 hour before use, overnight is even better
+    t_minus: 60
 notes: |
   Store in an airtight container in the fridge and use within 3 days. Freezes well.
   Red wine vinegar can be substituted with sherry vinegar or other mild vinegar —

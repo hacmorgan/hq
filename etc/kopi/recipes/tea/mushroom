@@ -11,7 +11,10 @@ ingredients:
   - item: lemon
     note: hefty squeeze (probably half of a lime-sized lemon)
 steps:
-  - add chopped/ground mushrooms to infuser basket
-  - add 400g 96°C water (incl. bloom)
+  - step: add chopped/ground mushrooms to infuser basket
+    t_minus: 22
+  - step: add 400g 96°C water (incl. bloom)
+    t_minus: 20
   - infuse 20 min
-  - mix honey and lemon squeeze
+  - step: mix honey and lemon squeeze
+    t_minus: 0

@@ -48,18 +48,27 @@ variants:
         optional: true
         note: dose by surface area not weight. pork-ribs runs ~5.4g/kg into a spray of water for a flat rack shape, and a brisket flat has similar surface-per-mass — as a concrete example, a 2kg flat is roughly 10-11g liquid smoke into ~120g water. arrive under and add drops; it turns acrid fast with no way back
     steps:
-      - dry brine — rub salt then pepper over every face, uncovered on a rack in the fridge overnight (4 hrs minimum)
-      - out of the fridge 1 hr before cooking
-      - build the drum's fire well ahead so it's settled to coals by the time you need it
-      - drum pass (optional but recommended) — straight onto the hot grate over the coal bed, 15-20 mins, turning once. this is the smoke-pickup and bark-kickstart window, while the surface is still damp and takes smoke best — see "the drum". skip it entirely and go straight to the oven if the fire isn't going; you lose the smoke kiss but nothing else changes
-      - into the oven, 115-120°C fan-forced, wire rack over a dry drip tray for max bark or a wet one as insurance against drying out
+      - step: dry brine — rub salt then pepper over every face, uncovered on a rack in the fridge overnight (4 hrs minimum)
+        t_minus: 1275
+      - step: out of the fridge 1 hr before cooking
+        t_minus: 555
+      - step: build the drum's fire well ahead so it's settled to coals by the time you need it
+        t_minus: 555
+      - step: drum pass (optional but recommended) — straight onto the hot grate over the coal bed, 15-20 mins, turning once. this is the smoke-pickup and bark-kickstart window, while the surface is still damp and takes smoke best — see "the drum". skip it entirely and go straight to the oven if the fire isn't going; you lose the smoke kiss but nothing else changes
+        t_minus: 495
+      - step: into the oven, 115-120°C fan-forced, wire rack over a dry drip tray for max bark or a wet one as insurance against drying out
+        t_minus: 465
       - if using the liquid smoke dilution, first mop once the surface looks dry rather than wet or beaded — usually 45 mins-1 hr in — then again every 45 mins-1 hr while it's still unwrapped, 2-3 passes total before you wrap. stop mopping the moment it's wrapped; see notes on why
       - uncovered until core hits 70-75°C and the bark is dark and set — roughly 2.5-3.5 hrs depending on thickness, go by the look of the bark and the temp, not the clock
-      - wrap tight — foil for a thin flat, butcher paper for a fattier point — with a splash of the mop inside
-      - back in until core reaches 96-99°C and a skewer meets no resistance anywhere, checking several spots
-      - rest wrapped at least 1 hr before anything else — the rest works while the temperature is falling, so don't go from the wrap straight into a hold
+      - step: wrap tight — foil for a thin flat, butcher paper for a fattier point — with a splash of the mop inside
+        t_minus: 285
+      - step: back in until core reaches 96-99°C and a skewer meets no resistance anywhere, checking several spots
+        t_minus: 285
+      - step: rest wrapped at least 1 hr before anything else — the rest works while the temperature is falling, so don't go from the wrap straight into a hold
+        t_minus: 70
       - optional second drum pass — unwrap, straight back onto the hot grate 3-5 mins a side to re-firm the bark the wrap softened. watch it continuously, it goes from perfect to burnt in under a minute with no lid to choke the heat back
-      - slice against the grain, pencil-thick
+      - step: slice against the grain, pencil-thick
+        t_minus: 10
     notes: |
       If it's ready early: rest wrapped on the bench 1 hr first (never go from 90°C+ straight
       into a warm hold — the rest only works while the temperature is actively falling), then
@@ -153,13 +162,18 @@ variants:
             unit: ml
             note: only when using this as braising liquid — leave out if reserving the sauce for a finishing toss or glaze instead
         steps:
-          - make the sauce (everything except the water) in the baking pan, then stir in the water for the braise. leave the water out entirely if you're making this to toss through variant C instead
+          - step: make the sauce (everything except the water) in the baking pan, then stir in the water for the braise. leave the water out entirely if you're making this to toss through variant C instead
+            t_minus: 270
       - name: procedure (braised, oven start to finish)
         steps:
-          - oven to 160°C
-          - coat brisket in the rub, then in the sauce, meat side down
-          - cover with lid or foil, bake 3.5 hrs or until it pulls apart under a fork, basting intermittently
-          - lift the meat out, spoon more sauce over, and strain the braising liquid
+          - step: oven to 160°C
+            t_minus: 270
+          - step: coat brisket in the rub, then in the sauce, meat side down
+            t_minus: 255
+          - step: cover with lid or foil, bake 3.5 hrs or until it pulls apart under a fork, basting intermittently
+            t_minus: 240
+          - step: lift the meat out, spoon more sauce over, and strain the braising liquid
+            t_minus: 30
           - drum finish (optional) — only worth doing if you've already got the fire down to a coal bed; skip it without any loss to the dish, a hot oven grill does the same job. reduce the strained sauce a little on the stove first if it's thin. lay the meat directly on the hot grate over the coals (never over open flame — that's what scorches the sugar), baste with the reduced sauce every 2-3 mins, turning once, for about 8-12 mins total, until the sauce has tackified into a lacquer and the edges have caught a little char
           - oven alternative to the drum finish — same basting cadence, under a hot grill/broiler on a foil-lined tray. broilers run hotter and closer than a coal bed, so watch it more closely and expect it to be done sooner
         notes: |
@@ -193,18 +207,25 @@ variants:
       - item: butter or reserved rendered fat
         note: a couple of tablespoons, melted through at the very end, tasting as you add it
     steps:
-      - dry brine overnight as variant A, or wet brine instead if you have the time — a lean flat holds moisture better coming out of a wet brine than a dry one. brine chilled and fully submerged, weighing the flat down so it doesn't float
+      - step: dry brine overnight as variant A, or wet brine instead if you have the time — a lean flat holds moisture better coming out of a wet brine than a dry one. brine chilled and fully submerged, weighing the flat down so it doesn't float
+        t_minus: 1230
       - if wet brined — pat dry hard, then uncovered on a rack in the fridge 4-12 hrs to dry the surface back before anything else. skipping this costs you the bark and most of the smoke; it also means a wet brine wants more lead time than a dry one, not less
       - drum pass as variant A (optional) — 15-20 mins over the coal bed, turning once, while the surface is still damp. it has to be genuinely hot — hand test at grate height, you should only manage 2-3 secs. keep the coals close; radiant heat drops off fast with distance, and a lowered coal rack gave a smoke-stained but barely browned surface and a flatter result. go until it's actually browned, not just coloured
-      - oven to 115-120°C fan-forced, water in the drip tray this time — lean cut, take the humidity over the bark, since there's much less fat here to protect it from drying out
+      - step: oven to 115-120°C fan-forced, water in the drip tray this time — lean cut, take the humidity over the bark, since there's much less fat here to protect it from drying out
+        t_minus: 450
       - if using the liquid smoke dilution, mop on the same schedule as variant A — once the surface looks dry, then every 45 mins-1 hr while unwrapped. this variant's unwrapped window is shorter, since it wraps at 65°C rather than 70-75°C, so expect only 1-2 passes rather than A's 2-3 before you get to the wrap
-      - wrap earlier than variant A, at 65°C rather than 70-75°C — a lean cut can't spare the extra time unwrapped that the point-end version can
+      - step: wrap earlier than variant A, at 65°C rather than 70-75°C — a lean cut can't spare the extra time unwrapped that the point-end version can
+        t_minus: 270
       - into the foil — a splash of the lightly salted stock or apple juice, not more liquid smoke. sealed in foil for hours, the mop's vinegar keeps working on the meat instead of mostly evaporating like it does on an open surface, and it goes mushy and over-tangy; salt is what actually helps a lean cut hold onto moisture, acid doesn't
-      - back in until fully tender and a skewer meets no resistance anywhere — expect this closer to 90-93°C than the 96-99°C of a fattier piece, and go by probe feel over the number
-      - rest wrapped 1 hr
+      - step: back in until fully tender and a skewer meets no resistance anywhere — expect this closer to 90-93°C than the 96-99°C of a fattier piece, and go by probe feel over the number
+        t_minus: 270
+      - step: rest wrapped 1 hr
+        t_minus: 75
       - finishing drum pass (optional) — unwrap, reserving the juices, and straight onto the hot grate 3-5 mins a side for more crust to mix through. same hand test, watch it continuously
-      - chop or pull rather than slice
-      - toss with the reclaimed wrap juices first — taste before adding any salt, especially if you wet brined; expect more juice than usual out of a wet-brined piece, so go easy on the splash at the wrap
+      - step: chop or pull rather than slice
+        t_minus: 15
+      - step: toss with the reclaimed wrap juices first — taste before adding any salt, especially if you wet brined; expect more juice than usual out of a wet-brined piece, so go easy on the splash at the wrap
+        t_minus: 10
       - melt the butter or reserved fat through next — fat doesn't penetrate meat, it coats the outside of already-separated strands, so it only does anything once the meat is chopped and the surface area is enormous. doing this before chopping is wasted
       - optional: toss with variant B's sauce to taste at this point, at full strength (leave out that sauce's 500g water — that was there to make a braising liquid, not a finishing sauce) — see notes. that sauce is salty in its own right, so taste as it goes in rather than tipping the lot
     notes: |

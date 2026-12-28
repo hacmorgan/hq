@@ -14,9 +14,13 @@ ingredients:
     note: to taste; adjust with salt
 steps:
   - add a small knob of butter to pan
-  - cook onions until starting to caramelise
-  - add tomatoes
+  - step: cook onions until starting to caramelise
+    t_minus: 40
+  - step: add tomatoes
+    t_minus: 30
   - lid on and cook down until soft
-  - vegetable mill
+  - step: vegetable mill
+    t_minus: 12
   - cook down to desired consistency
-  - season to taste with salt and sugar
+  - step: season to taste with salt and sugar
+    t_minus: 2

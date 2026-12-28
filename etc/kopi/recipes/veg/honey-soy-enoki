@@ -19,6 +19,9 @@ components:
     notes: |
       2:1:2 ratio: 20g pun chun, 10g soy, 20g honey
 steps:
-  - brown enoki in pan with veg oil
-  - add finely chopped garlic and lightly brown
-  - add chili honey soy
+  - step: brown enoki in pan with veg oil
+    t_minus: 8
+  - step: add finely chopped garlic and lightly brown
+    t_minus: 4
+  - step: add chili honey soy
+    t_minus: 2

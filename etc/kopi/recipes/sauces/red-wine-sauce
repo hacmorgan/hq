@@ -1,8 +1,13 @@
 steps:
-  - brown beef trimmings in pan
+  - step: brown beef trimmings in pan
+    t_minus: 45
   - chop shallots and add to pan to caramelise too
   - once shallots start caramelising, add chopped thyme, bay leaf, and garlic and add to pan to toast
-  - leave pan on high and add red wine
-  - add stock (/espagnol sauce) and reduce
-  - strain
-  - add red wine vinegar and butter at lowish temp to emulsify
+  - step: leave pan on high and add red wine
+    t_minus: 30
+  - step: add stock (/espagnol sauce) and reduce
+    t_minus: 25
+  - step: strain
+    t_minus: 5
+  - step: add red wine vinegar and butter at lowish temp to emulsify
+    t_minus: 0
