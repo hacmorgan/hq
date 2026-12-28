@@ -28,6 +28,20 @@ components:
         optional: true
     steps:
       - steam milk with sugar
+  - name: ice latte
+    ingredients:
+      - item: milk
+        mass: 150
+      - item: sugar
+        mass: 12
+        note: abrasive
+      - item: honey
+        mass: 15
+        optional: true
+        note: alt for honey
+    steps:
+      - shake in cocktail shaker
+      - pour matcha over top - should sit between milk and foam layers
   - name: iced strawberry
     ingredients:
       - item: matcha

@@ -4,6 +4,8 @@ notes: |
   Try 165g water : 200g rice
 
   Try 112g water : 100g rice
+
+  water = 0.53 * rice + 59
 steps:
   - cook in rice cooker until it pops
   - leave 15 mins after cooker pops before fluffing and serving

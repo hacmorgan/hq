@@ -8,6 +8,26 @@ components:
         mass: 1.3
       - item: water
         mass: 100
+        basis: true
+    steps:
+      - brew at 84°C for 4.5 min
+  - name: ice lemon black tea
+    yield: per 100g water
+    ingredients:
+      - item: tea leaves
+        mass: 1.3
+      - item: water
+        mass: 100
+      - item: lemon juice
+        mass: 3
+      - item: diced plumcot
+        mass: 5
+        note: optional, test 
+      - item: sugar
+        mass: 9
+      - item: honey
+        mass: 10
+        note: alt for sugar
     steps:
       - brew at 84°C for 4.5 min
   - name: black tea with milk
