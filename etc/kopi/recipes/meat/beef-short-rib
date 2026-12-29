@@ -1,5 +1,44 @@
 notes: |
   Boil down some decent red wine until Ribena consistency.
+ingredients:
+  - item: short rib
+    mass: 900
+    basis: true
+    note: 3 bone-in ribs
+  - item: flour
+    mass: 45
+  - item: salt
+    mass: 2.7
+  - item: pepper
+    mass: 0.9
+    note: 50:50 black:white
+  - item: shallots
+    qty: 2
+    unit: ea
+    note: banana, or 3-4 small round; halved and sliced
+  - item: carrots
+    qty: 2
+    unit: ea
+  - item: celery
+    qty: 2
+    unit: stalk
+  - item: leek
+    qty: 1
+    unit: ea
+    optional: true
+    note: or a green offcut
+  - item: garlic
+    qty: 2
+    unit: clove
+    note: crushed
+  - item: tomato puree
+    qty: 2
+    unit: tbsp
+  - item: red wine
+    note: boiled down to Ribena consistency
+  - beef stock
+  - parsley
+  - bay leaves
 steps:
   - step: season flour and coat short ribs
     t_minus: 430
@@ -19,7 +58,7 @@ steps:
     t_minus: 385
   - step: add remaining veg & 2 crushed cloves of garlic, keep moving for fond
     t_minus: 375
-  - step: add 2 tbsp of tomato puree and cook down
+  - step: once the veg has softened (~10 mins), add 2 tbsp of tomato puree and cook 2-3 mins until it darkens and catches
     t_minus: 365
   - step: meat back in
     t_minus: 355
