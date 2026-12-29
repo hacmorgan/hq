@@ -2,6 +2,9 @@ yield: for 16g egg yolk
 notes: |
   Base ratio 1 : 10 : 0.5 : 0.5 : 0.3 (egg yolk : oil : vinegar : lemon juice : dijon mustard).
   Masses below are that ratio scaled to a 16g egg yolk; seasoning is per 16g yolk.
+
+  A whole egg (~50g) instead of the yolk gives a looser, lighter, milder mayo that
+  needs 200-250g oil to thicken, and is near unsplittable with a stick blender.
 ingredients:
   - item: egg yolk
     mass: 16
@@ -25,6 +28,6 @@ ingredients:
     unit: clove
     note: grated
 steps:
-  - mix egg yolk, salt, msg, and grated garlic in bottom of tall jug or carafe
+  - mix egg yolk, dijon mustard, salt, msg, grated garlic, and a splash of the vinegar in bottom of tall jug or carafe
   - start blending on egg yolk
-  - slowly incorporate oil, vinegar, lemon juice, and dijon mustard
+  - slowly incorporate oil, then the rest of the vinegar and the lemon juice
