@@ -316,5 +316,30 @@ void main() {
       expect(find.text('15:40'), findsOneWidget);
       expect(find.text('18:30'), findsOneWidget);
     });
+
+    testWidgets('steps tick off on the timeline', (tester) async {
+      final sel = selectionOf({'bakery/bread': _bread(), 'veg/carrot': _carrots});
+      await pumpSelection(tester, sel);
+      await tester.tap(find.text('Timeline'));
+      await tester.pumpAndSettle();
+
+      Finder box(String text) => find.descendant(
+          of: find
+              .ancestor(
+                  of: find.text('\uFFFC$text', findRichText: true),
+                  matching: find.byType(Row))
+              .last,
+          matching: find.byType(Checkbox));
+      await tester.tap(box('poach'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Checkbox>(box('poach')).value, isTrue);
+      expect(tester.widget<Checkbox>(box('glaze')).value, isFalse);
+      expect(find.text('untick 1 done'), findsOneWidget);
+
+      // Kept with the selection, so closing the dialog doesn't lose it.
+      expect(sel.done, hasLength(1));
+      sel.toggle('veg/carrot');
+      expect(sel.done, isEmpty);
+    });
   });
 }
