@@ -60,16 +60,19 @@ components:
       - item: dijon mustard
         mass: 5
       - item: lemon juice
-        mass: 10
+        mass: 15
+        note: or part mild vinegar (chardonnay, cider) — the mayo is what cuts the rich, smoky leeks
       - item: salt
         mass: 2
+      - item: msg
+        mass: 0.5
       - item: smoked leek oil
         mass: 160
         note: from the infusion, before the confit
     steps:
-      - step: yolk, dijon and salt in a tall jug, immersion blender down on the yolk
+      - step: yolk, dijon, salt, msg and a splash of the lemon juice in a tall jug, immersion blender down on the yolk
         t_minus: 30
-      - step: stream in the leek oil slowly until it takes, then the lemon juice
+      - step: stream in the leek oil slowly until it takes, then the rest of the lemon juice
         t_minus: 25
   - name: crispy shallots
     ingredients:
