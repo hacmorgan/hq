@@ -1,10 +1,56 @@
 yield: per 100g broccolini
-components:
-  - name: dry rub
+variants:
+  - name: dry rub, fried (the default)
+    components:
+      - name: dry rub
+        ingredients:
+          - item: broccolini
+            mass: 100
+            basis: true
+          - item: black pepper
+            mass: 0.5
+          - item: white pepper
+            mass: 0.2
+          - item: cayenne pepper
+            mass: 0.1
+          - item: paprika
+            mass: 2
+          - item: salt
+            mass: 1
+        steps:
+          - step: grind up spices
+            t_minus: 25
+          - step: rub broccolini in dry rub
+            t_minus: 20
+          - coat in olive oil
+      - name: cooking
+        steps:
+          - step: fry hot and fast, 165 for 10 mins
+            t_minus: 10
+          - optionally use schmulz to enhance flavour
+  - name: charred, banh mi
+    notes: |
+      Untested as of 2026-12-30. Shorter and hotter than the default, so it keeps its bite and
+      colour — the char is the flavour, since cooked down broccolini doesn't have much of its
+      own. Made for the ham and cheese banh mi with leek mayo: a couple of stems in the roll,
+      the rest on the side for dunking in the cheese sauce.
+
+      The spices and dressing go on after the char, off the heat. Paprika and the sugar in the
+      dressing burn bitter at charring temperatures and glue themselves to the pan; tossed in
+      a bowl, the hot broccolini blooms the spices without burning them.
+
+      Cast iron is best: it holds its heat when the broccolini goes in, so it chars rather than
+      steams. Stainless is fine too — preheat it properly (a drop of water skitters around as
+      a ball) and cook in smaller batches, as it loses heat faster. With only a thin coat of
+      oil on the broccolini there's little to burn on, and what does comes off stainless with
+      a soak.
     ingredients:
       - item: broccolini
         mass: 100
         basis: true
+        note: thick stems split lengthwise
+      - item: neutral oil
+        note: just enough to coat — not extra virgin olive oil, it smokes and goes acrid at this heat
       - item: black pepper
         mass: 0.5
       - item: white pepper
@@ -12,17 +58,34 @@ components:
       - item: cayenne pepper
         mass: 0.1
       - item: paprika
-        mass: 2
-      - item: salt
         mass: 1
+      - item: salt
+        mass: 0.3
+        note: less than the default — the fish sauce is salty
+      - item: fish sauce
+        mass: 3
+        qty: 0.5
+        unit: tsp
+      - item: lime juice
+        mass: 5
+        qty: 1
+        unit: tsp
+        note: or lemon
+      - item: sugar
+        mass: 1
+      - item: chilli
+        optional: true
+        note: fresh, finely sliced
     steps:
-      - step: grind up spices
-        t_minus: 25
-      - step: rub broccolini in dry rub
-        t_minus: 20
-      - coat in olive oil
-  - name: cooking
-    steps:
-      - step: fry hot and fast, 165 for 10 mins
+      - step: grind up spices into a bowl big enough to toss in, and mix the fish sauce, lime juice and sugar
+        t_minus: 15
+      - step: pan on the control freak at 240°C (cast iron, or stainless), ~5 mins to heat through
+        t_minus: 12
+      - step: blanch in boiling salted water for 60 seconds, drain and dry well — wet broccolini steams instead of charring
         t_minus: 10
-      - optionally use schmulz to enhance flavour
+      - step: toss in a thin coat of oil
+        t_minus: 6
+      - step: char in one layer, not crowded, 2-3 mins turning once, until blistered and blackened in spots
+        t_minus: 5
+      - step: straight into the bowl, toss with the spices, then the dressing and chilli
+        t_minus: 2
