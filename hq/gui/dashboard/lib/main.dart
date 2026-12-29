@@ -1997,11 +1997,32 @@ class RecipeSelection extends ChangeNotifier {
   final Map<String, RecipeSettings> settings = {};
   final Map<String, LoadedRecipe> loaded = {};
 
+  /// Steps ticked off on the timeline, as [_stepKey]s.
+  final Set<String> done = {};
+
   bool contains(String path) => paths.contains(path);
+
+  static String _stepKey(String path, RecipeStep step) =>
+      '$path\n${step.section}\n${step.text}';
+
+  bool isDone(String path, RecipeStep step) =>
+      done.contains(_stepKey(path, step));
+
+  void toggleDone(String path, RecipeStep step) {
+    final key = _stepKey(path, step);
+    if (!done.remove(key)) done.add(key);
+    notifyListeners();
+  }
+
+  void clearDone() {
+    done.clear();
+    notifyListeners();
+  }
 
   void toggle(String path, [LoadedRecipe? known]) {
     if (paths.remove(path)) {
       settings.remove(path);
+      done.removeWhere((k) => k.startsWith('$path\n'));
     } else {
       paths.add(path);
       if (known != null) {
@@ -2018,6 +2039,7 @@ class RecipeSelection extends ChangeNotifier {
       settings.remove(p);
     }
     paths.clear();
+    done.clear();
     notifyListeners();
   }
 
@@ -2223,12 +2245,19 @@ class _RecipeSelectionDialogState extends State<RecipeSelectionDialog> {
 
     Widget row(TimelineEntry e) {
       final t = e.step.tMinus;
-      final i = _sel.paths.indexOf(paths[e.recipe]);
+      final path = paths[e.recipe];
+      final i = _sel.paths.indexOf(path);
+      final done = _sel.isDone(path, e.step);
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Checkbox(
+              value: done,
+              visualDensity: VisualDensity.compact,
+              onChanged: (_) => _sel.toggleDone(path, e.step),
+            ),
             SizedBox(
               width: 72,
               child: t == null
@@ -2265,7 +2294,13 @@ class _RecipeSelectionDialogState extends State<RecipeSelectionDialog> {
                             style: const TextStyle(fontSize: 11)),
                       ),
                     ),
-                    TextSpan(text: e.step.text),
+                    TextSpan(
+                        text: e.step.text,
+                        style: done
+                            ? const TextStyle(
+                                color: Colors.black38,
+                                decoration: TextDecoration.lineThrough)
+                            : null),
                   ])),
                   for (final sub in e.step.substeps)
                     Padding(
@@ -2299,6 +2334,13 @@ class _RecipeSelectionDialogState extends State<RecipeSelectionDialog> {
                 icon: const Icon(Icons.clear, size: 18),
                 tooltip: 'clear serving time',
                 onPressed: () => setState(() => _serveAt = null),
+              ),
+            const Spacer(),
+            if (_sel.done.isNotEmpty)
+              TextButton.icon(
+                icon: const Icon(Icons.restart_alt, size: 18),
+                label: Text('untick ${_sel.done.length} done'),
+                onPressed: _sel.clearDone,
               ),
           ],
         ),
