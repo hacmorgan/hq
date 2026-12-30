@@ -220,6 +220,28 @@ class RecipeSettings {
   /// The amount as typed, or null for the recipe's own amount.
   final String? amount;
   final double scale;
+
+  /// Nothing set: the recipe as written.
+  bool get isDefault =>
+      variant == null && !chosen && amount == null && scale == 1.0;
+
+  Map<String, dynamic> toJson() => {
+        if (variant != null) 'variant': variant,
+        if (scaleKey != null) 'scaleKey': scaleKey,
+        'chosen': chosen,
+        'basis': basis,
+        if (amount != null) 'amount': amount,
+        'scale': scale,
+      };
+
+  factory RecipeSettings.fromJson(Map json) => RecipeSettings(
+        variant: json['variant']?.toString(),
+        scaleKey: json['scaleKey']?.toString(),
+        chosen: json['chosen'] == true,
+        basis: json['basis'] == true,
+        amount: json['amount']?.toString(),
+        scale: (json['scale'] is num) ? (json['scale'] as num).toDouble() : 1.0,
+      );
 }
 
 /// A recipe resolved against [RecipeSettings]: the selected variant, what it
@@ -359,7 +381,19 @@ class ScaledRecipe {
             scale: entered != null && ref > 0 ? entered / ref : 1.0));
   }
 
-  ScaledRecipe reset() => ScaledRecipe(recipe, _with(scale: 1.0, typed: false));
+  /// Back to the recipe as written: first variant, its own basis and amount.
+  ScaledRecipe reset() => ScaledRecipe(recipe);
+
+  /// Whether this is the recipe as written, so there's nothing to reset or save.
+  bool get isDefault =>
+      variantIndex == 0 &&
+      !chosen &&
+      scale == 1.0 &&
+      (!_typed || amount == fmtNum(option?.reference ?? 0));
+
+  /// What's worth keeping: nothing at all when it's the recipe as written.
+  RecipeSettings get savedSettings =>
+      isDefault ? const RecipeSettings() : settings;
 
   List<RecipeStep> get steps => [
         for (final sec in sections)

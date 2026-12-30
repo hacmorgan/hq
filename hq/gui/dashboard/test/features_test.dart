@@ -145,7 +145,9 @@ void main() {
     final client = MockClient((req) async {
       final path = req.url.path;
       Object? body;
-      if (req.method == 'PUT') {
+      if (path == '/state') {
+        body = <String, dynamic>{};
+      } else if (req.method == 'PUT') {
         salt = 12;
         body = {'success': 'ok'};
       } else if (path == '/recipes') {
@@ -200,13 +202,122 @@ void main() {
       expect(find.textContaining('36g salt', findRichText: true),
           findsOneWidget);
 
-      // Closing it normally forgets, so it opens as written next time.
+      // Closing it keeps the settings, so it resumes where it was left.
+      await tester.tap(find.text('close'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('bread'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(amount).controller!.text, '750');
+      expect(tester.widget<ChoiceChip>(
+              find.widgetWithText(ChoiceChip, 'second way')).selected,
+          isTrue);
+
+      // Resetting forgets them, and the reset button goes away.
+      await tester.tap(find.byTooltip('reset to original'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(amount).controller!.text, '500');
+      expect(find.byTooltip('reset to original'), findsNothing);
       await tester.tap(find.text('close'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('bread'));
       await tester.pumpAndSettle();
       expect(tester.widget<TextField>(amount).controller!.text, '500');
     }, () => client);
+  });
+
+  group('saved state', () {
+    test('settings round-trip, and default ones are not kept', () {
+      final sel = RecipeSelection(load: (p) async => null);
+      final scaled = ScaledRecipe(_bread()).withVariant(1).withAmount('750');
+      sel.setSettings('bakery/bread', scaled.savedSettings);
+      sel.setSettings('veg/carrot', ScaledRecipe(_carrots).savedSettings);
+      expect(sel.settings.keys, ['bakery/bread']);
+
+      final back = RecipeSettings.fromJson(
+          json.decode(json.encode(sel.settings['bakery/bread']!.toJson())));
+      final again = ScaledRecipe(_bread(), back);
+      expect(again.variantLabel, 'second way');
+      expect(again.amount, '750');
+      expect(again.scale, 3.0);
+
+      expect(scaled.isDefault, isFalse);
+      expect(scaled.reset().isDefault, isTrue);
+      expect(sel.settings['bakery/bread']!.isDefault, isFalse);
+      sel.setSettings('bakery/bread', scaled.reset().savedSettings);
+      expect(sel.settings, isEmpty);
+    });
+
+    test('the selection round-trips through JSON', () {
+      final recipes = {'bakery/bread': _bread(), 'veg/carrot': _carrots};
+      LoadedRecipe? lookup(String p) =>
+          LoadedRecipe(title: recipes[p]!['name'], recipe: recipes[p], raw: '');
+      final sel = RecipeSelection(load: (p) async => lookup(p));
+      sel.toggle('bakery/bread', lookup('bakery/bread'));
+      sel.toggle('veg/carrot', lookup('veg/carrot'));
+      sel.setSettings('bakery/bread',
+          ScaledRecipe(_bread()).withVariant(1).withAmount('750').settings);
+      final step = ScaledRecipe(_carrots).steps.first;
+      sel.toggleDone('veg/carrot', step);
+      sel.setServeAt(19 * 60 + 30);
+
+      final copy = RecipeSelection(load: (p) async => lookup(p));
+      copy.restore(json.decode(json.encode(sel.toJson())));
+      expect(copy.paths, ['bakery/bread', 'veg/carrot']);
+      expect(copy.settings['bakery/bread']!.variant, 'second way');
+      expect(copy.settings['bakery/bread']!.amount, '750');
+      expect(copy.isDone('veg/carrot', step), isTrue);
+      expect(copy.serveAt, 19 * 60 + 30);
+
+      // Junk is skipped rather than breaking the restore.
+      copy.restore({'paths': 3, 'settings': {'a': 1}, 'done': 'x'});
+      expect(copy.paths, isEmpty);
+      expect(copy.settings, isEmpty);
+
+      sel.clear();
+      expect(sel.toJson()['paths'], isEmpty);
+      expect(sel.toJson().containsKey('serveAt'), isFalse);
+    });
+
+    test('loads and saves through the API, and shrugs off it being down',
+        () async {
+      Map<String, dynamic>? saved;
+      final up = MockClient((req) async {
+        if (req.method == 'PUT') {
+          saved = json.decode(req.body);
+          return http.Response('{}', 200);
+        }
+        return http.Response(
+            json.encode({
+              'selection': {
+                'paths': ['veg/carrot'],
+                'serveAt': 1140,
+              }
+            }),
+            200);
+      });
+      final sel = RecipeSelection(load: (p) async => null);
+      final sync = StateSync(sel);
+      await http.runWithClient(() async {
+        await sync.load();
+        expect(sel.paths, ['veg/carrot']);
+        expect(sel.serveAt, 1140);
+        sel.setServeAt(1200);
+        await Future.delayed(const Duration(milliseconds: 700));
+      }, () => up);
+      expect(saved!['selection']['serveAt'], 1200);
+      sync.dispose();
+
+      final down = MockClient((req) async => throw http.ClientException('no'));
+      final sel2 = RecipeSelection(load: (p) async => null);
+      final sync2 = StateSync(sel2);
+      await http.runWithClient(() async {
+        await sync2.load();
+        sel2.setServeAt(60);
+        await Future.delayed(const Duration(milliseconds: 700));
+      }, () => down);
+      expect(sel2.serveAt, 60);
+      sync2.dispose();
+    });
   });
 
   group('selection', () {
