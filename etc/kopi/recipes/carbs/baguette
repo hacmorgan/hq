@@ -89,7 +89,7 @@ variants:
             note: the rest of the total
           - item: water
             mass: 180
-            note: cool, ~15-20°C in summer — the long mix heats the dough. hold back 15g and add only if it feels stiff. 66% hydration overall
+            note: cool, ~15-20°C in summer — the long mix heats the dough. ~18°C in a 25°C kitchen, 10-15°C above 28°C; fridge cold all the way lands the dough ~20°C and slow. the ascorbic acid water's temperature doesn't matter. hold back 15g and add only if it feels stiff. 66% hydration overall
           - item: instant yeast
             mass: 4
             qty: 1.25
@@ -117,13 +117,25 @@ variants:
             t_minus: 300
           - step: add salt, speed 2 for 6-8 mins until smooth and clearing the sides
             t_minus: 275
+            substeps:
+              - by hand — squeeze the salt through the dough in the bowl first, then knead on a bare bench. no flour, it tightens the crumb; a film of oil if it really sticks
+              - sticky and floppy, slap and fold — swing it down so the bottom sticks, stretch the top towards you and fold it back over, quarter turn, repeat. stretching, not squashing
+              - after the rest it's usually firm and holds a ball — push it away with the heel of your hand, fold it back, quarter turn. 8-12 mins
+              - stiff like play-dough, work in held-back water a teaspoon at a time. springs back into a tight ball, cover and rest 5 mins — the gluten is tense, not finished
           - step: add the oil a teaspoon at a time, letting each disappear, then speed 2 another 3-5 mins
             t_minus: 265
+            substeps:
+              - late because oil coats the gluten — in at the start it gets in the way, once the gluten's built it just softens it
+              - by hand — squish each bit through the dough in the bowl (it goes slick and falls apart, then comes back), then knead 3-5 mins on the bench
+              - forgot it until after the windowpane? add it then, same way. no need to retest
           - step: windowpane test — stretch a piece thin enough to see light through without tearing
             t_minus: 255
             substeps:
-              - tears — another 2 mins and test again. this one needs the full windowpane, it's what makes the crumb light
-              - dough should finish around 24-26°C. warmer and it races, so use cooler water next time
+              - walnut-sized piece, lightly oiled fingertips. stretch slowly from the middle outwards, turning it as you go, 20-30 seconds — not a yank
+              - pass — the centre goes translucent before it tears, and any tear has a smooth round edge
+              - tears early, opaque, or a ragged tear — another 2 mins and test again with a fresh piece. this one needs the full windowpane, it's what makes the crumb light
+              - put the test piece back in the dough
+              - dough should finish around 24-26°C. warmer and it races, so use cooler water next time. hand kneading adds less heat — expect 22-24°C and a longer bulk
           - step: round into a ball, into a lightly oiled bowl or straight-sided container, covered
             t_minus: 250
           - step: bulk at room temp ~1 hr until roughly doubled
@@ -134,6 +146,11 @@ variants:
             t_minus: 185
           - step: pre-shape each into a loose log, seam down, cover, rest 15-20 mins
             t_minus: 180
+            substeps:
+              - the seam doesn't exist yet — you make it here. smooth side (the outside of the old ball) down on the bench
+              - pat gently into a rough oval, without knocking the air out
+              - fold the top and bottom edges to the middle, or roll it up from the long edge, and press the join closed with your fingertips. that join is the seam
+              - flip it seam down, smooth side up and slightly taut. keep it loose — it's only a rough log for the final shape
           - step: flatten a log into a rectangle with your palm, popping only the biggest bubbles
             t_minus: 155
           - fold the top third down and press the seam with the heel of your hand, then fold down again and seal tight — you want surface tension
