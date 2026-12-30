@@ -46,6 +46,7 @@ class _MyHomePageState extends State<MyHomePage> {
   List<Map<String, dynamic>> recipeIndex = [];
   int _selectedIndex = 0;
   late final RecipeSelection _selection = RecipeSelection(load: _loadRecipe);
+  late final StateSync _stateSync = StateSync(_selection);
   static const TextStyle optionStyle =
       TextStyle(fontSize: 30, fontWeight: FontWeight.bold);
 
@@ -97,10 +98,12 @@ class _MyHomePageState extends State<MyHomePage> {
     super.initState();
     fetchRecipes();
     fetchRecipeIndex();
+    _stateSync.load();
   }
 
   @override
   void dispose() {
+    _stateSync.dispose();
     _selection.dispose();
     super.dispose();
   }
@@ -175,7 +178,6 @@ class _MyHomePageState extends State<MyHomePage> {
 
     if (recipe != null) {
       // Structured, scalable view
-      var editing = false;
       showDialog(
         context: context,
         builder: (context) => RecipeDetailDialog(
@@ -186,18 +188,11 @@ class _MyHomePageState extends State<MyHomePage> {
           selected: _selection.contains(recipeId),
           onSelectedChanged: (_) => _selection.toggle(recipeId, loaded),
           onEdit: () {
-            editing = true;
             Navigator.pop(context);
             _showRecipeEditDialog(recipeId, raw);
           },
         ),
-      ).then((_) {
-        // The variant and scale are kept through the editor and for selected
-        // recipes; anything else opens as written next time.
-        if (!editing && !_selection.contains(recipeId)) {
-          _selection.settings.remove(recipeId);
-        }
-      });
+      );
     } else {
       // Fallback: YAML didn't parse into a mapping — show the raw text
       showDialog(
@@ -1345,11 +1340,12 @@ class _ScaleField extends StatelessWidget {
         const SizedBox(width: 12),
         Text('×${fmtNum(scaled.scale)}',
             style: const TextStyle(fontWeight: FontWeight.bold)),
-        IconButton(
-          icon: const Icon(Icons.refresh, size: 20),
-          tooltip: 'reset to original',
-          onPressed: () => onChanged(scaled.reset()),
-        ),
+        if (!scaled.isDefault)
+          IconButton(
+            icon: const Icon(Icons.refresh, size: 20),
+            tooltip: 'reset to original',
+            onPressed: () => onChanged(scaled.reset()),
+          ),
       ],
     );
   }
@@ -1440,7 +1436,7 @@ class _RecipeDetailDialogState extends State<RecipeDetailDialog> {
         _amountController.text = next.amount;
       }
     });
-    widget.onSettingsChanged?.call(next.settings);
+    widget.onSettingsChanged?.call(next.savedSettings);
   }
 
   /// Switch variants, keeping the amount you typed rather than the scale.
@@ -1578,7 +1574,7 @@ class _RecipeDetailDialogState extends State<RecipeDetailDialog> {
             onPressed: () {
               setState(() => _selected = !_selected);
               widget.onSelectedChanged!(_selected);
-              widget.onSettingsChanged?.call(_scaled.settings);
+              widget.onSettingsChanged?.call(_scaled.savedSettings);
             },
           ),
         TextButton(onPressed: widget.onEdit, child: const Text('edit')),
@@ -1987,8 +1983,10 @@ class LoadedRecipe {
 }
 
 /// The recipes picked on the recipes page (a dinner's worth, say), and the
-/// variant and scale of each recipe being viewed. Lives above the pages so it
-/// survives switching between them.
+/// variant and scale last used for each recipe, selected or not (so a recipe
+/// resumes where it was left, until it's reset). Lives above the pages so it
+/// survives switching between them, and [toJson]/[restore] let [StateSync] keep
+/// it across reloads.
 class RecipeSelection extends ChangeNotifier {
   RecipeSelection({required this.load});
 
@@ -1999,6 +1997,9 @@ class RecipeSelection extends ChangeNotifier {
 
   /// Steps ticked off on the timeline, as [_stepKey]s.
   final Set<String> done = {};
+
+  /// When to serve, as minutes after midnight.
+  int? serveAt;
 
   bool contains(String path) => paths.contains(path);
 
@@ -2019,9 +2020,13 @@ class RecipeSelection extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setServeAt(int? minutes) {
+    serveAt = minutes;
+    notifyListeners();
+  }
+
   void toggle(String path, [LoadedRecipe? known]) {
     if (paths.remove(path)) {
-      settings.remove(path);
       done.removeWhere((k) => k.startsWith('$path\n'));
     } else {
       paths.add(path);
@@ -2040,12 +2045,52 @@ class RecipeSelection extends ChangeNotifier {
     }
     paths.clear();
     done.clear();
+    serveAt = null;
     notifyListeners();
   }
 
+  /// Remember [s] for [path], or forget it when it's just the recipe as written.
   void setSettings(String path, RecipeSettings s) {
-    settings[path] = s;
+    if (s.isDefault) {
+      settings.remove(path);
+    } else {
+      settings[path] = s;
+    }
     notifyListeners();
+  }
+
+  Map<String, dynamic> toJson() => {
+        'paths': paths,
+        'settings': {for (final e in settings.entries) e.key: e.value.toJson()},
+        'done': done.toList(),
+        if (serveAt != null) 'serveAt': serveAt,
+      };
+
+  /// Replace the selection with one saved by [toJson], fetching its recipes.
+  /// Anything malformed is skipped.
+  void restore(Map json) {
+    final saved = json['paths'];
+    final savedSettings = json['settings'];
+    final savedDone = json['done'];
+    paths
+      ..clear()
+      ..addAll([if (saved is List) ...saved.whereType<String>()]);
+    settings.clear();
+    if (savedSettings is Map) {
+      for (final e in savedSettings.entries) {
+        if (e.key is String && e.value is Map) {
+          settings[e.key] = RecipeSettings.fromJson(e.value);
+        }
+      }
+    }
+    done
+      ..clear()
+      ..addAll([if (savedDone is List) ...savedDone.whereType<String>()]);
+    serveAt = json['serveAt'] is int ? json['serveAt'] : null;
+    notifyListeners();
+    for (final p in paths) {
+      _fetch(p);
+    }
   }
 
   void remember(String path, LoadedRecipe r) {
@@ -2073,6 +2118,59 @@ class RecipeSelection extends ChangeNotifier {
   }
 }
 
+/// Keeps [RecipeSelection] on the API (`/state`), so it survives reloads and is
+/// the same on every device. Saves are debounced; if the API can't be reached it
+/// carries on in memory.
+class StateSync {
+  StateSync(this.selection) {
+    selection.addListener(_changed);
+  }
+
+  final RecipeSelection selection;
+  Timer? _timer;
+
+  // Nothing is saved until the saved state has been tried, or a slow load
+  // would be overwritten by the empty selection.
+  bool _ready = false;
+
+  Future<void> load() async {
+    try {
+      final response = await http.get(Uri.parse('$apiBase/state'));
+      if (response.statusCode == 200) {
+        final state = json.decode(response.body);
+        final saved = state is Map ? state['selection'] : null;
+        if (saved is Map) selection.restore(saved);
+      }
+    } catch (e) {
+      print('Could not load saved state: $e');
+    }
+    _ready = true;
+  }
+
+  void _changed() {
+    if (!_ready) return;
+    _timer?.cancel();
+    _timer = Timer(const Duration(milliseconds: 500), _save);
+  }
+
+  Future<void> _save() async {
+    try {
+      await http.put(
+        Uri.parse('$apiBase/state'),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode({'selection': selection.toJson()}),
+      );
+    } catch (e) {
+      print('Could not save state: $e');
+    }
+  }
+
+  void dispose() {
+    _timer?.cancel();
+    selection.removeListener(_changed);
+  }
+}
+
 Color _selectionColor(int i) => _kCategoryPalette[i % _kCategoryPalette.length];
 
 /// The selected recipes together: how each is scaled, one ingredient list for
@@ -2089,7 +2187,6 @@ class RecipeSelectionDialog extends StatefulWidget {
 }
 
 class _RecipeSelectionDialogState extends State<RecipeSelectionDialog> {
-  TimeOfDay? _serveAt;
   bool _copied = false;
   Timer? _copiedTimer;
 
@@ -2225,11 +2322,14 @@ class _RecipeSelectionDialogState extends State<RecipeSelectionDialog> {
   }
 
   Future<void> _pickServeTime() async {
+    final at = _sel.serveAt;
     final t = await showTimePicker(
       context: context,
-      initialTime: _serveAt ?? const TimeOfDay(hour: 19, minute: 0),
+      initialTime: at == null
+          ? const TimeOfDay(hour: 19, minute: 0)
+          : TimeOfDay(hour: at ~/ 60, minute: at % 60),
     );
-    if (t != null && mounted) setState(() => _serveAt = t);
+    if (t != null && mounted) _sel.setServeAt(t.hour * 60 + t.minute);
   }
 
   Widget _timelineTab() {
@@ -2239,8 +2339,7 @@ class _RecipeSelectionDialogState extends State<RecipeSelectionDialog> {
     ];
     final timeline =
         buildTimeline([for (final p in paths) _sel.scaledOf(p)!.steps]);
-    final serveAt =
-        _serveAt == null ? null : _serveAt!.hour * 60 + _serveAt!.minute;
+    final serveAt = _sel.serveAt;
     final missing = _missing();
 
     Widget row(TimelineEntry e) {
@@ -2324,16 +2423,16 @@ class _RecipeSelectionDialogState extends State<RecipeSelectionDialog> {
           children: [
             TextButton.icon(
               icon: const Icon(Icons.schedule, size: 18),
-              label: Text(_serveAt == null
+              label: Text(serveAt == null
                   ? 'set serving time'
-                  : 'serving at ${clockAt(serveAt!, 0)}'),
+                  : 'serving at ${clockAt(serveAt, 0)}'),
               onPressed: _pickServeTime,
             ),
-            if (_serveAt != null)
+            if (serveAt != null)
               IconButton(
                 icon: const Icon(Icons.clear, size: 18),
                 tooltip: 'clear serving time',
-                onPressed: () => setState(() => _serveAt = null),
+                onPressed: () => _sel.setServeAt(null),
               ),
             const Spacer(),
             if (_sel.done.isNotEmpty)
@@ -2421,7 +2520,7 @@ class _SelectedRecipeTileState extends State<_SelectedRecipeTile> {
   }
 
   void _set(ScaledRecipe next) =>
-      widget.selection.setSettings(widget.path, next.settings);
+      widget.selection.setSettings(widget.path, next.savedSettings);
 
   @override
   Widget build(BuildContext context) {

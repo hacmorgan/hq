@@ -38,6 +38,14 @@ Response: TypeAlias = dict[str, str]
 HQ = find_hq()
 HQ_RECIPES = HQ / "etc/kopi/recipes"
 
+# Where the UI keeps its state (the recipe selection and how each recipe was last
+# scaled), outside the repo. Read on every request so it can be changed per run.
+DEFAULT_STATE_FILE = Path.home() / ".local/state/hq-dashboard/state.json"
+
+
+def state_file() -> Path:
+    return Path(os.environ.get("DASHBOARD_STATE_FILE", DEFAULT_STATE_FILE))
+
 
 @app.get("/")
 def read_root() -> Response:
@@ -236,6 +244,35 @@ def recipe_index() -> list[dict]:
             }
         )
     return index
+
+
+@app.get("/state")
+def get_state() -> dict:
+    """
+    Get the UI's saved state: a JSON object, empty if nothing has been saved (or
+    the file is unreadable)
+    """
+    try:
+        state = json.loads(state_file().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return state if isinstance(state, dict) else {}
+
+
+@app.put("/state")
+def put_state(state: dict) -> Response:
+    """
+    Replace the UI's saved state with the given JSON object
+
+    Written to a temporary file and renamed over the old one, so a reader never sees
+    half a file.
+    """
+    path = state_file()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(state), encoding="utf-8")
+    tmp.replace(path)
+    return {"success": "ok"}
 
 
 @app.get("/relationship_time")
