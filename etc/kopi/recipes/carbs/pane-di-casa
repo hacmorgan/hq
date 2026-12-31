@@ -1,0 +1,114 @@
+name: pane di casa
+yield: 1 loaf, ~890g dough — a boule for a ~24-26cm dutch oven
+notes: |
+  Untested as of 2026-12-31. First draft. Italian "house bread" — a crusty white country loaf
+  with a thin crackly crust, a lightly chewy, moderately open crumb and a touch of olive oil.
+
+  The biga is the flavour. A stiff, low-yeast preferment made the night before, it gives the
+  wheaty, slightly nutty depth this loaf is known for without sourdough tang. Stiff (55%
+  water) and cool, it ferments slowly and stays sweet.
+
+  Strength from folds, not a long mix. Mix only to a smooth dough, then build strength with
+  three sets of stretch and folds during the bulk. Gentler than the banh mi's full
+  windowpane mix — that makes a tight, cottony crumb; folds keep the bigger, irregular holes.
+
+  Baked in the dutch oven. The lid traps the loaf's own steam, so none of the open-door
+  steaming that went wrong with the banh mi rolls (see baguette notes). Lid on for the
+  spring, lid off to colour and crisp.
+
+  This oven runs hot — the temperatures in the bake steps are already 20°C under a true-
+  temperature recipe.
+
+  Kitchen warmer than ~24°C, use cool water (~18°C) in the dough and expect the bulk to run
+  short — go by the dough, not the clock.
+ingredients:
+  - item: bread flour
+    mass: 500
+    basis: true
+    note: total — split between biga and dough below. ~12-13% protein
+components:
+  - name: biga (the night before)
+    ingredients:
+      - item: bread flour
+        mass: 200
+        note: from the total
+      - item: water
+        mass: 110
+        note: room temp
+      - item: instant yeast
+        mass: 0.4
+        note: too little to weigh — dissolve 1g in 100g water and use 40g of that water as part of the 110g
+    steps:
+      - step: mix flour, water and yeast into a stiff, shaggy dough — just until there's no dry flour, no kneading
+        t_minus: 1260
+      - cover and leave at room temp 12-16 hrs if it's ~18-22°C
+      - kitchen warmer than ~22°C overnight — 2 hrs at room temp, then fridge, then out 1-2 hrs before mixing
+      - step: ready when it's risen, domed or just starting to dip, soft and full of bubbles when pulled apart, and smells sweet and a little boozy
+        t_minus: 365
+  - name: dough
+    ingredients:
+      - item: bread flour
+        mass: 300
+        note: the rest of the total
+      - item: water
+        mass: 250
+        note: 72% hydration overall. cool in summer, see notes. hold back 20g and add only if it feels stiff
+      - item: instant yeast
+        mass: 2
+      - item: salt
+        mass: 10
+        note: fine
+      - item: olive oil
+        mass: 15
+        qty: 1
+        unit: tbsp
+    steps:
+      - step: tear the biga into small pieces into the kitchenaid bowl with the water, and squish until it's broken up in the water
+        t_minus: 360
+      - step: add flour and yeast, dough hook speed 1 for 2 mins until no dry flour, then rest covered 30 mins
+        t_minus: 355
+      - step: add salt, speed 2 for 4-5 mins until smooth — it'll still be soft and sticky, that's right
+        t_minus: 325
+      - step: add the olive oil a little at a time, letting each disappear, then speed 2 another 1-2 mins
+        t_minus: 318
+      - step: into a lightly oiled straight-sided container, covered. dough should be around 24-26°C
+        t_minus: 315
+  - name: bulk and folds
+    steps:
+      - step: bulk at room temp ~2 hrs, with a set of stretch and folds every 30 mins for the first 1.5 hrs
+        t_minus: 310
+      - step: fold 1 — wet hands, grab one side, stretch it up until it resists, fold it over the middle. quarter turn the container and repeat, four sides
+        t_minus: 280
+      - step: fold 2 — the dough should feel noticeably stronger and smoother
+        t_minus: 250
+      - step: fold 3 — it should now hold a rounded shape in the container
+        t_minus: 220
+      - step: ready when risen ~75% (not quite doubled), domed, jiggly, with bubbles on the top and sides
+        t_minus: 190
+  - name: shaping
+    steps:
+      - step: turn out onto a lightly floured bench, smooth side down. pre-shape into a loose round by folding the edges into the middle, flip seam down, rest uncovered 20 mins
+        t_minus: 190
+      - step: final shape — flip so the seam is up, fold the edges into the middle again, firmer this time, flip and drag the round towards you on an unfloured patch of bench to tighten the skin
+        t_minus: 165
+      - step: seam up into a banneton, or a bowl lined with a tea towel well dusted with flour (rice flour if you have it — it doesn't stick)
+        t_minus: 160
+  - name: proof
+    steps:
+      - step: cover and proof at room temp 45-60 mins, until puffy and a floured finger poke springs back slowly, leaving a slight dent
+        t_minus: 155
+      - step: start the oven preheat at the start of the proof
+        t_minus: 155
+      - out of time? cover well and fridge the shaped loaf up to ~12 hrs. bake straight from the fridge — it scores cleaner cold
+  - name: bake
+    steps:
+      - step: dutch oven with its lid on, low shelf, 230°C (250°C in an oven that runs true) for at least 45 mins
+        t_minus: 155
+      - step: turn the loaf out onto baking paper, seam down. dust the top with flour, then one long slash or a cross, ~1cm deep, blade at an angle
+        t_minus: 107
+      - step: lower it on the paper into the hot dutch oven, lid on, back in. drop to 220°C (240°C true), 20 mins lid on
+        t_minus: 105
+      - step: lid off, 200°C (220°C true) another 20-25 mins until deep golden-brown, darker than you think. internal 96-98°C, sounds hollow when tapped underneath
+        t_minus: 85
+      - step: cool on a rack at least 1 hr before cutting — it's still cooking inside, cut early and the crumb goes gummy
+        t_minus: 60
