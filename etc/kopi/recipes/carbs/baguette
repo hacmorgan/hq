@@ -8,7 +8,13 @@ variants:
   - name: banh mi (the default)
     yield: 8 rolls, ~108g dough each, ~25cm long — Aussie bakery size. or 10 × ~87g for smaller street-style rolls
     notes: |
-      Untested as of 2026-12-29. First draft — a light, thin, shattering crust over a cottony,
+      First bake 2026-12-30, half batch, hand kneaded: little spring, tops brown by 7 mins so
+      pulled early, soft dinner-roll crust. Likely a slow 700ml pour from the gooseneck kettle
+      with the door open (steam and heat lost, oven recovers on the top element), the rolls
+      sitting high on the cast iron plate, and an oven that runs hot. Fixes are in the bake
+      steps.
+
+      First draft — a light, thin, shattering crust over a cottony,
       very open crumb. Not a French baguette: banh mi wants more volume and a thinner crust, so
       it's mixed harder, proofed fuller and baked shorter.
 
@@ -162,21 +168,36 @@ variants:
             t_minus: 135
           - proof 60-90 mins at warm room temp until ~2.5x, light and jiggly. poke test — springs back slowly, leaving a slight dent
           - fuller than a French baguette — the extra proof is part of the fluffy crumb. but over-proofed rolls collapse at scoring
+          - step: out of time? retard them in the fridge
+            substeps:
+              - leave them proofing on the bench until the last moment, then fridge — the cold slows the yeast but doesn't stop it, so it suits rolls close to ready (~2x)
+              - cover well — oiled cling film laid loosely over the tray, or the whole tray in a big bag. dried-out skins won't stretch in the oven
+              - oven off while you're out. back on ~30 mins before baking, ~45 if the plate's gone fully cold
+              - still well under 2.5x when you get back, 20-30 mins on the bench to finish. otherwise bake straight from the fridge — cold dough scores cleaner. maybe 1-2 mins more in the fan phase, go by colour
           - step: start the oven preheat about 45 mins in
             t_minus: 105
       - name: bake
         steps:
-          - step: each oven — shelf in the middle with a heavy tray upturned on it (or a stone or steel), an empty deep metal tray or gastronorm pan on the bottom for the water, 250°C for 45 mins
+          - step: each oven — a low shelf with a heavy tray upturned on it (or a stone, steel or the cast iron bbq plate), an empty deep metal tray or gastronorm pan on the bottom for the water, 250°C for 45 mins (an hour for the cast iron)
+            substeps:
+              - low, so the risen rolls are well clear of the top element — up high they brown before they've sprung
             t_minus: 105
           - step: boil the kettle
+            substeps:
+              - then ~250ml into a jug with a good spout. the pour has to take seconds — not the gooseneck
+              - oven runs hot (this one does) — everything 20°C lower
             t_minus: 65
           - step: score each roll with one long slash nearly end to end, blade almost flat at ~30°, ~5mm deep. a razor blade or very sharp knife, one confident stroke
             t_minus: 60
           - step: mist the rolls heavily with water
             t_minus: 60
           - step: slide them on their paper onto the hot upturned tray, pour ~250ml boiling water into the bottom tray, shut the door fast
+            substeps:
+              - more water doesn't help — 700ml poured slowly with the door open lost the steam and heat, the oven recovered on the top element, and the tops browned in 7 mins
             t_minus: 55
           - step: drop to 230°C, conventional (non-fan) if you can. 10 mins without opening
+            substeps:
+              - tops colouring before ~12 mins in total — lay foil loosely over them and bake the full time. pulled early, the crust never dries and stays soft
             t_minus: 55
           - step: remove the water tray, vent the steam out the door
             t_minus: 45
